@@ -89,6 +89,19 @@ describe('server cart', () => {
     expect(byVariant).toEqual({ [v50]: 5, [v30]: 1 });
   });
 
+  it('replaces the whole cart', async () => {
+    await addToCart(customer, v50, 4);
+    const res = await request(app)
+      .put('/api/v1/cart')
+      .set(customer.auth)
+      .send({ items: [{ variantId: v30, quantity: 2 }] });
+    expect(
+      res.body.data.map((l: { variantId: string; quantity: number }) => [l.variantId, l.quantity]),
+    ).toEqual([[v30, 2]]);
+    const empty = await request(app).put('/api/v1/cart').set(customer.auth).send({ items: [] });
+    expect(empty.body.data).toEqual([]);
+  });
+
   it('flags lines whose size was disabled', async () => {
     await addToCart(customer, v30, 1);
     await db().update(perfumeVariants).set({ isActive: false }).where(eq(perfumeVariants.id, v30));
