@@ -3,7 +3,11 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { db } from '../src/database/client.js';
-import { inventoryItems, inventoryTransactions } from '../src/database/schema/index.js';
+import {
+  inventoryItems,
+  inventoryTransactions,
+  notifications,
+} from '../src/database/schema/index.js';
 import { applyMovements } from '../src/modules/inventory/ledger.service.js';
 import { InsufficientStockError } from '../src/lib/errors.js';
 import { resetDatabase } from './helpers/db.js';
@@ -184,6 +188,29 @@ describe('adjustments and the ledger', () => {
       available: '87.5000',
     });
     expect((await getItem(item.id)).physicalQty).toBe('87.5000');
+  });
+
+  it('alerts the admin once when available stock crosses the threshold', async () => {
+    const item = await createItem({ minStockThreshold: '50' });
+    await purchase(item.id, '100', 'ml', '20');
+    const adjust = (quantityChange: string) =>
+      request(app)
+        .post('/api/v1/admin/inventory/adjustments')
+        .set(admin.auth)
+        .send({ itemId: item.id, quantityChange, reason: 'Recount after audit' });
+    await adjust('-40'); // 60 left: above 50
+    expect(await db().select().from(notifications)).toHaveLength(0);
+    await adjust('-15'); // 45 left: crosses
+    await adjust('-5'); // 40 left: already low, no repeat
+    const alerts = await db()
+      .select()
+      .from(notifications)
+      .where(eq(notifications.template, 'low_stock'));
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]!.payload).toMatchObject({
+      items: [{ name: 'Oud oil', available: '45.0000', threshold: '50.0000' }],
+      inventoryUrl: expect.stringContaining('/admin/inventory?lowStock=true'),
+    });
   });
 
   it('keeps the ledger immutable', async () => {
