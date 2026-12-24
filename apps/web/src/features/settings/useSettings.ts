@@ -12,6 +12,12 @@ export interface PublicSettings {
   'social.facebook': string;
   'social.tiktok': string;
   'payments.enabled': ('cod' | 'bank_transfer')[];
+  'payments.bankDetails': {
+    bankName: string;
+    accountTitle: string;
+    accountNumber: string;
+    iban: string;
+  };
 }
 
 export const usePublicSettings = () =>
