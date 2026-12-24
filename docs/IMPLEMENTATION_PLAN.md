@@ -131,6 +131,7 @@ state.
 - [ ] Dependency audit, headers review, upload validation review
 - [ ] Accessibility pass (keyboard, focus, contrast, labels)
 - [ ] Query/index review
+- [ ] Split vendor chunks (main bundle ≈ 250 kB gzip; admin is already lazy-loaded)
 
 ## Phase 14 — Full testing and deployment
 
