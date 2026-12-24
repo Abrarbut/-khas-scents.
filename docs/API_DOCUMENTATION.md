@@ -159,3 +159,7 @@ Unit costs (`avgUnitCost`, `unitCost`, batch `materialCost`) are only returned t
 ### Admin — analytics
 
 `GET /admin/analytics/summary?from=&to=` (default last 30 days) → order counts by status, top perfumes, daily series, low stock, production queue; `finance` (revenue, paid revenue, discounts, average order value, material cost and gross margin of completed production) is `null` without `finance:read`.
+
+## Webhooks
+
+`POST /webhooks/payments` — disabled (404) until `PAYMENT_WEBHOOK_SECRET` is set. Requires header `Khas-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">`; timestamps older than 5 minutes are rejected (401, `details.reason` = `MISSING | MALFORMED | EXPIRED | MISMATCH`). Verified events return 202 and are written to the audit log only — no order or payment changes until a real gateway adapter is built.
