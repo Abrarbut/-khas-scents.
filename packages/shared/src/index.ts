@@ -7,3 +7,4 @@ export * from './schemas/inventory.js';
 export * from './schemas/formulas.js';
 export * from './schemas/orders.js';
 export * from './api.js';
+export * from './schemas/finance.js';
