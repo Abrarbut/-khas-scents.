@@ -9,11 +9,11 @@ import { safeNext } from '../redirect';
 export function AuthCallbackPage() {
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const [state, setState] = useState<'pending' | 'done' | 'error'>('pending');
+  const [state, setState] = useState<'pending' | 'done' | 'error'>(supabase ? 'pending' : 'error');
 
   useEffect(() => {
     const code = params.get('code');
-    if (!supabase) return setState('error');
+    if (!supabase) return;
     if (!code) {
       // Implicit/magic-link flows: the session is detected from the URL automatically.
       supabase.auth.getSession().then(({ data }) => setState(data.session ? 'done' : 'error'));
