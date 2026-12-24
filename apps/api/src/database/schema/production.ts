@@ -61,7 +61,7 @@ export const productionBatches = pgTable(
   },
   (t) => [
     index('production_batches_order_idx').on(t.orderId),
-    index('production_batches_status_idx').on(t.status),
+    index('production_batches_status_idx').on(t.status, t.completedAt),
     uniqueIndex('production_batches_order_item_uq')
       .on(t.orderItemId)
       .where(sql`${t.status} <> 'cancelled'`),
@@ -108,16 +108,23 @@ export const productionWastage = pgTable(
     recordedBy: uuid('recorded_by').references(() => profiles.id),
     createdAt: createdAt(),
   },
-  (t) => [check('production_wastage_qty_positive', sql`${t.quantity} > 0`)],
+  (t) => [
+    check('production_wastage_qty_positive', sql`${t.quantity} > 0`),
+    index('production_wastage_batch_idx').on(t.batchId),
+  ],
 );
 
-export const productionQualityChecks = pgTable('production_quality_checks', {
-  id: id(),
-  batchId: uuid('batch_id')
-    .notNull()
-    .references(() => productionBatches.id, { onDelete: 'cascade' }),
-  result: qcResultEnum('result').notNull(),
-  notes: text('notes'),
-  checkedBy: uuid('checked_by').references(() => profiles.id),
-  checkedAt: createdAt(),
-});
+export const productionQualityChecks = pgTable(
+  'production_quality_checks',
+  {
+    id: id(),
+    batchId: uuid('batch_id')
+      .notNull()
+      .references(() => productionBatches.id, { onDelete: 'cascade' }),
+    result: qcResultEnum('result').notNull(),
+    notes: text('notes'),
+    checkedBy: uuid('checked_by').references(() => profiles.id),
+    checkedAt: createdAt(),
+  },
+  (t) => [index('production_quality_checks_batch_idx').on(t.batchId, t.checkedAt)],
+);
