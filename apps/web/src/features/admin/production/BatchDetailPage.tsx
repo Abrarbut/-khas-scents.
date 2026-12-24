@@ -9,7 +9,13 @@ import { useAuth } from '@/features/auth/useAuth';
 import { ApiClientError } from '@/lib/api';
 import { formatDate, formatMl, formatMoney } from '@/lib/format';
 import { AdminPageHeader } from '../AdminLayout';
-import { useBatch, useFinishBatch, useQualityCheck, type BatchDetail } from './api';
+import {
+  useBatch,
+  useCloseCancelled,
+  useFinishBatch,
+  useQualityCheck,
+  type BatchDetail,
+} from './api';
 import { BATCH_LABELS } from './BatchesPage';
 
 const QTY = /^\d{1,10}(\.\d{1,4})?$/;
@@ -105,6 +111,75 @@ function FinishForm({ batch }: { batch: BatchDetail }) {
   );
 }
 
+function CloseCancelledForm({ batch }: { batch: BatchDetail }) {
+  const close = useCloseCancelled(batch.id);
+  const [returns, setReturns] = useState<Record<string, string>>({});
+  const invalid = batch.materials.some((m) => {
+    const v = returns[m.itemId];
+    return (
+      v !== undefined &&
+      v !== '' &&
+      (!QTY.test(v) || Number(v) > Number(m.actualQty ?? m.issuedQty))
+    );
+  });
+  return (
+    <section
+      aria-labelledby="close-heading"
+      className="space-y-4 border border-red-300 bg-white p-4"
+    >
+      <h2 id="close-heading" className="text-xl">
+        Close cancelled batch
+      </h2>
+      <p className="text-sm text-charcoal-700">
+        The order was cancelled after materials were issued. Enter what can go back to stock; the
+        rest is recorded as wastage.
+      </p>
+      <table className="w-full text-left text-sm">
+        <thead className="text-xs uppercase text-charcoal-700">
+          <tr>
+            <th className="py-1">Material</th>
+            <th className="py-1">Taken from stock</th>
+            <th className="py-1">Return to stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {batch.materials.map((m) => (
+            <tr key={m.itemId} className="border-t border-beige-200">
+              <td className="py-2">{m.itemName}</td>
+              <td className="py-2">
+                {Number(m.actualQty ?? m.issuedQty)} {m.unit}
+              </td>
+              <td className="py-2">
+                <Input
+                  aria-label={`${m.itemName} returned (${m.unit})`}
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={returns[m.itemId] ?? ''}
+                  onChange={(e) => setReturns((r) => ({ ...r, [m.itemId]: e.target.value }))}
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {close.isError && <Alert tone="error">{close.error.message}</Alert>}
+      <Button
+        loading={close.isPending}
+        disabled={invalid}
+        onClick={() =>
+          close.mutate({
+            returns: Object.entries(returns)
+              .filter(([, q]) => Number(q) > 0)
+              .map(([itemId, quantity]) => ({ itemId, quantity })),
+          })
+        }
+      >
+        Close batch
+      </Button>
+    </section>
+  );
+}
+
 function QualityForm({ batch }: { batch: BatchDetail }) {
   const qc = useQualityCheck(batch.id);
   const [notes, setNotes] = useState('');
@@ -172,6 +247,9 @@ export function BatchDetailPage() {
             <FinishForm key={batch.qualityChecks.length} batch={batch} />
           )}
           {canWrite && batch.status === 'quality_check' && <QualityForm batch={batch} />}
+          {canWrite && batch.status === 'cancelled' && !batch.completedAt && (
+            <CloseCancelledForm batch={batch} />
+          )}
 
           <section aria-labelledby="mat-heading" className="border border-beige-300 bg-white p-4">
             <h2 id="mat-heading" className="mb-3 text-xl">
