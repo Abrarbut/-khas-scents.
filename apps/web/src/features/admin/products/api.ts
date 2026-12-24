@@ -206,6 +206,11 @@ export const useAddImage = (perfumeId: string) =>
     api.post(`/admin/perfumes/${perfumeId}/images`, input),
   );
 
+export const useUploadImage = (perfumeId: string) =>
+  useProductMutation(({ file, alt }: { file: File; alt: string }) =>
+    api.upload(`/admin/perfumes/${perfumeId}/images/upload`, file, { query: { alt } }),
+  );
+
 export const useDeleteImage = () =>
   useProductMutation((id: string) => api.delete(`/admin/images/${id}`));
 
