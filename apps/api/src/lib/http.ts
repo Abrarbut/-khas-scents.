@@ -8,6 +8,8 @@ export const ok = <T>(res: Response, data: T, status = 200) => res.status(status
 
 export const created = <T>(res: Response, data: T) => ok(res, data, 201);
 
+export const noContent = (res: Response) => res.status(204).end();
+
 export const paged = <T>(res: Response, data: T[], meta: PageMeta) =>
   res.status(200).json({ data, meta });
 
