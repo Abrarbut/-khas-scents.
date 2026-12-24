@@ -44,7 +44,7 @@ export function OrderTimeline({
                   'flex h-6 w-6 items-center justify-center rounded-full border text-xs',
                   done
                     ? 'border-gold-600 bg-gold-500 text-charcoal-900'
-                    : 'border-beige-400 bg-cream-50 text-charcoal-700/50',
+                    : 'border-beige-400 bg-cream-50 text-charcoal-700/75',
                 )}
               >
                 {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : i + 1}
@@ -56,7 +56,7 @@ export function OrderTimeline({
               )}
             </div>
             <div className="pb-4">
-              <p className={cn('text-sm', done ? 'font-medium' : 'text-charcoal-700/60')}>
+              <p className={cn('text-sm', done ? 'font-medium' : 'text-charcoal-700/75')}>
                 {ORDER_STATUS_LABELS[s]}
               </p>
               {done && at && <p className="text-xs text-charcoal-700">{formatDate(at, true)}</p>}
