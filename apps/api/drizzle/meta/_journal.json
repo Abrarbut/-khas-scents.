@@ -15,6 +15,13 @@
       "when": 1798145328074,
       "tag": "0001_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798145342745,
+      "tag": "0002_security_rls_and_ledger",
+      "breakpoints": true
     }
   ]
 }
