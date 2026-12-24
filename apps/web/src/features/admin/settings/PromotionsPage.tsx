@@ -72,54 +72,58 @@ function CouponsSection() {
       </h2>
       {isLoading && <Spinner label="Loading coupons" />}
       {data && data.length > 0 && (
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase text-charcoal-700">
-            <tr>
-              <th className="py-1">Code</th>
-              <th className="py-1">Discount</th>
-              <th className="py-1">Used</th>
-              <th className="py-1">Expires</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((x) => (
-              <tr key={x.id} className="border-t border-beige-200">
-                <td className="py-2 font-mono">{x.code}</td>
-                <td className="py-2">
-                  {x.type === 'percentage' ? `${Number(x.value)}%` : formatMoney(x.value)}
-                  {x.minOrderTotal && (
-                    <span className="text-xs text-charcoal-700">
-                      {' '}
-                      · min {formatMoney(x.minOrderTotal)}
-                    </span>
-                  )}
-                  {x.maxDiscount && (
-                    <span className="text-xs text-charcoal-700">
-                      {' '}
-                      · up to {formatMoney(x.maxDiscount)}
-                    </span>
-                  )}
-                </td>
-                <td className="py-2">
-                  {x.usedCount}
-                  {x.usageLimit ? ` / ${x.usageLimit}` : ''}
-                </td>
-                <td className="py-2">{x.expiresAt ? formatDate(x.expiresAt) : '—'}</td>
-                <td className="space-x-1 whitespace-nowrap py-2 text-right">
-                  <Button size="sm" variant="outline" onClick={() => toggle(x)}>
-                    {x.isActive ? 'Deactivate' : 'Activate'}
-                  </Button>
-                  {x.usedCount === 0 && (
-                    <Button size="sm" variant="ghost" onClick={() => remove.mutate(x.id)}>
-                      Delete
-                    </Button>
-                  )}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs uppercase text-charcoal-700">
+              <tr>
+                <th className="py-1">Code</th>
+                <th className="py-1">Discount</th>
+                <th className="py-1">Used</th>
+                <th className="py-1">Expires</th>
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.map((x) => (
+                <tr key={x.id} className="border-t border-beige-200">
+                  <td className="py-2 font-mono">{x.code}</td>
+                  <td className="py-2">
+                    {x.type === 'percentage' ? `${Number(x.value)}%` : formatMoney(x.value)}
+                    {x.minOrderTotal && (
+                      <span className="text-xs text-charcoal-700">
+                        {' '}
+                        · min {formatMoney(x.minOrderTotal)}
+                      </span>
+                    )}
+                    {x.maxDiscount && (
+                      <span className="text-xs text-charcoal-700">
+                        {' '}
+                        · up to {formatMoney(x.maxDiscount)}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2">
+                    {x.usedCount}
+                    {x.usageLimit ? ` / ${x.usageLimit}` : ''}
+                  </td>
+                  <td className="py-2">{x.expiresAt ? formatDate(x.expiresAt) : '—'}</td>
+                  <td className="space-x-1 whitespace-nowrap py-2 text-right">
+                    <Button size="sm" variant="outline" onClick={() => toggle(x)}>
+                      {x.isActive ? 'Deactivate' : 'Activate'}
+                    </Button>
+                    {x.usedCount === 0 && (
+                      <Button size="sm" variant="ghost" onClick={() => remove.mutate(x.id)}>
+                        Delete
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {remove.isError && <Alert tone="error">{errorText(remove.error)}</Alert>}
       <form
