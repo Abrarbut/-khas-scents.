@@ -12,7 +12,8 @@
     "test:unit": "vitest run --project unit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env src/database/migrate.ts",
-    "db:migrate:test": "tsx --env-file-if-exists=.env.test src/database/migrate.ts"
+    "db:migrate:test": "tsx --env-file-if-exists=.env.test src/database/migrate.ts",
+    "grant-owner": "tsx --env-file-if-exists=.env scripts/grant-owner.ts"
   },
   "dependencies": {
     "@khas/shared": "workspace:*",
