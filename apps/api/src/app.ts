@@ -53,7 +53,16 @@ export function createApp(): Express {
       ],
     }),
   );
-  app.use(express.json({ limit: '100kb' }));
+  app.use(
+    express.json({
+      limit: '100kb',
+      // Keep the exact bytes for webhook signature checks.
+      verify: (req, _res, buf) => {
+        if (req.url?.startsWith('/api/v1/webhooks/'))
+          (req as typeof req & { rawBody?: Buffer }).rawBody = buf;
+      },
+    }),
+  );
 
   app.use('/api/v1', apiRouter());
 
