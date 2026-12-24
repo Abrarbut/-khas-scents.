@@ -262,4 +262,39 @@ describe('admin area', () => {
     await waitFor(() => expect(asked.at(-1)).toMatch(/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/));
     expect(asked[0]).toBe('null..null');
   });
+
+  it('flags expired and soon-expiring materials', async () => {
+    const { localDaysAgo } = await import('@/lib/dates');
+    const item = (id: string, name: string, expiryDate: string | null) => ({
+      id,
+      sku: id.toUpperCase(),
+      name,
+      materialType: 'fragrance_oil',
+      unit: 'ml',
+      physicalQty: '10',
+      reservedQty: '0',
+      availableQty: '10',
+      minStockThreshold: '0',
+      isLowStock: false,
+      isActive: true,
+      version: 1,
+      description: null,
+      expiryDate,
+    });
+    mockApi({
+      '/me': { data: admin },
+      '/admin/inventory-items': {
+        data: [
+          item('a', 'Old oil', localDaysAgo(1)),
+          item('b', 'Soon oil', localDaysAgo(-10)),
+          item('c', 'Fresh oil', null),
+        ],
+        meta: { page: 1, pageSize: 20, total: 3 },
+      },
+      '/admin/suppliers': { data: [] },
+    });
+    renderRoute('/admin/inventory');
+    expect(await screen.findByText(/^Expired /)).toHaveClass('text-red-800');
+    expect(screen.getByText(/^Expires /)).toHaveClass('text-amber-800');
+  });
 });
