@@ -46,6 +46,15 @@ cartRouter.delete('/items/:id', validate({ params: idParams }), async (req, res)
   ok(res, await cart.removeItem(req.user!.id, id));
 });
 
+cartRouter.put('/', validate({ body: cartMergeSchema }), async (req, res) => {
+  ok(
+    res,
+    await cart.mergeItems(req.user!.id, input<CartMergeInput>(req.valid.body).items, {
+      replace: true,
+    }),
+  );
+});
+
 cartRouter.post('/merge', validate({ body: cartMergeSchema }), async (req, res) => {
   ok(res, await cart.mergeItems(req.user!.id, input<CartMergeInput>(req.valid.body).items));
 });
