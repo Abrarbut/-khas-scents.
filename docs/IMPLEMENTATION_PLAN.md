@@ -20,16 +20,16 @@ state.
 
 - **Depends on:** Phase 0
 - **Tasks:**
-  - [ ] pnpm workspace, root scripts, TypeScript base config (strict)
-  - [ ] ESLint (flat config) + Prettier
-  - [ ] `packages/shared` with enums and Zod schemas
-  - [ ] `apps/api`: env validation, Express app, Helmet, CORS, body limits,
+  - [x] pnpm workspace, root scripts, TypeScript base config (strict)
+  - [x] ESLint (flat config) + Prettier
+  - [x] `packages/shared` with enums and Zod schemas
+  - [x] `apps/api`: env validation, Express app, Helmet, CORS, body limits,
         Pino logging with request ids, error handler, `/api/v1/health`
-  - [ ] Drizzle setup, docker-compose Postgres (:5433), first migrations
-  - [ ] RLS deny-all migration, append-only ledger trigger
-  - [ ] Vitest + Supertest harness with a test database
-  - [ ] `apps/web`: Vite + React + Tailwind v4 skeleton
-  - [ ] GitHub Actions CI: install, lint, typecheck, test, build
+  - [x] Drizzle setup, docker-compose Postgres (:5433), first migrations
+  - [x] RLS deny-all migration, append-only ledger trigger
+  - [x] Vitest + Supertest harness with a test database
+  - [x] `apps/web`: Vite + React + Tailwind v4 skeleton
+  - [ ] GitHub Actions CI: install, lint, typecheck, test, build (workflow written; first remote run pending)
 - **Acceptance:** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
   pass locally and in CI; health endpoint test passes; migrations apply
   to an empty database.
