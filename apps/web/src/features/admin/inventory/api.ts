@@ -14,6 +14,7 @@ export interface InventoryItem {
   availableQty: string;
   minStockThreshold: string;
   isLowStock: boolean;
+  expiryDate: string | null;
   isActive: boolean;
   version: number;
   avgUnitCost?: string;
@@ -92,6 +93,7 @@ export interface NewItemInput {
   materialType: MaterialType;
   unit: Unit;
   minStockThreshold: string;
+  expiryDate?: string | null;
 }
 
 export const useCreateItem = () =>
