@@ -120,6 +120,8 @@ Updates that carry `version` return `409` with `details.reason = "VERSION_MISMAT
 | PATCH  | `/admin/orders/:id`            | `orders:write`                   | `{ adminNotes?, courierName?, trackingNumber? }`                                    |
 | POST   | `/admin/orders/:id/payment`    | `orders:write` + `finance:write` | `{ status: paid·failed·refunded·unpaid, reference?, note? }`                        |
 
+`GET /admin/orders/export.csv` — same filters as the list (no paging), newest 10,000 orders as UTF-8 CSV; `Material cost` column only with `finance:read`; `X-Export-Truncated: true` when capped. Text cells starting with `= + - @` are prefixed with `'`.
+
 Transition side effects (one transaction): `confirmed` reserves materials with the active formula (all-or-nothing, `422 INSUFFICIENT_STOCK` lists every shortfall; `409 NO_ACTIVE_FORMULA`); `in_production` creates one batch per line and issues the reserved materials; `quality_check` needs every batch finished; `packaging` needs every batch QC-passed; `shipped` needs courier and tracking; `cancelled` needs a reason, releases reservations, cancels open batches and returns coupon usage. Key statuses email the customer.
 
 ### Admin — inventory, formulas, production
