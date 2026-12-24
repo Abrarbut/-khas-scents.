@@ -2,6 +2,8 @@ import { Router, type Request } from 'express';
 import { z } from 'zod';
 import {
   batchQuerySchema,
+  closeCancelledSchema,
+  type CloseCancelledInput,
   finishBatchSchema,
   qualityCheckSchema,
   type BatchQuery,
@@ -40,6 +42,18 @@ productionRouter.post(
   validate({ params: idParams, body: finishBatchSchema }),
   async (req, res) => {
     ok(res, await svc.finishBatch(req, id(req), input<FinishBatchInput>(req.valid.body)));
+  },
+);
+
+productionRouter.post(
+  '/:id/close-cancelled',
+  write,
+  validate({ params: idParams, body: closeCancelledSchema }),
+  async (req, res) => {
+    ok(
+      res,
+      await svc.closeCancelledBatch(req, id(req), input<CloseCancelledInput>(req.valid.body)),
+    );
   },
 );
 
