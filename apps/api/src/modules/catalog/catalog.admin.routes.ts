@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { z } from 'zod';
 import {
   categoryInputSchema,
@@ -17,9 +17,12 @@ import {
   type VariantInput,
   type VariantUpdate,
 } from '@khas/shared';
+import { ValidationError } from '../../lib/errors.js';
 import { created, ok, paged } from '../../lib/http.js';
 import { authorize } from '../../middleware/authenticate.js';
 import { input, validate } from '../../middleware/validate.js';
+import { detectImageType, MAX_IMAGE_BYTES } from '../storage/image-type.js';
+import { deleteStoredObject, uploadProductImage } from '../storage/storage.service.js';
 import * as svc from './catalog.admin.service.js';
 
 const idParams = z.object({ id: z.uuid() });
@@ -89,6 +92,22 @@ adminCatalogRouter.post(
     created(res, await svc.addImage(req, id(req), input<ImageInput>(req.valid.body)));
   },
 );
+// Binary upload: body is the raw image (Content-Type image/jpeg|png|webp), max 5 MB.
+adminCatalogRouter.post(
+  '/perfumes/:id/images/upload',
+  write,
+  express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: MAX_IMAGE_BYTES }),
+  validate({ params: idParams }),
+  async (req, res) => {
+    const body = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : new Uint8Array();
+    const mime = detectImageType(body);
+    if (!mime) throw new ValidationError('Upload a JPEG, PNG or WebP image');
+    await svc.getPerfume(id(req)); // 404 before uploading
+    const stored = await uploadProductImage(id(req), body, mime);
+    const altText = typeof req.query.alt === 'string' ? req.query.alt.slice(0, 200) : null;
+    created(res, await svc.addImage(req, id(req), { ...stored, altText, sortOrder: 0, isPrimary: false }));
+  },
+);
 adminCatalogRouter.patch(
   '/images/:id',
   write,
@@ -98,7 +117,9 @@ adminCatalogRouter.patch(
   },
 );
 adminCatalogRouter.delete('/images/:id', write, validate({ params: idParams }), async (req, res) => {
-  ok(res, await svc.deleteImage(req, id(req)));
+  const image = await svc.deleteImage(req, id(req));
+  if (image.storagePath) await deleteStoredObject(image.storagePath);
+  ok(res, image);
 });
 
 // Categories
