@@ -9,11 +9,25 @@ import { loadOrderParts, lockOrder, transitionOrder } from './orders.repository.
 export async function listMyOrders(userId: string, page: number, pageSize: number) {
   const where = eq(orders.userId, userId);
   const [rows, [totalRow]] = await Promise.all([
-    db().select().from(orders).where(where).orderBy(desc(orders.createdAt)).limit(pageSize).offset(offsetFor(page, pageSize)),
+    db()
+      .select()
+      .from(orders)
+      .where(where)
+      .orderBy(desc(orders.createdAt))
+      .limit(pageSize)
+      .offset(offsetFor(page, pageSize)),
     db().select({ total: count() }).from(orders).where(where),
   ]);
   const items = rows.length
-    ? await db().select().from(orderItems).where(inArray(orderItems.orderId, rows.map((r) => r.id)))
+    ? await db()
+        .select()
+        .from(orderItems)
+        .where(
+          inArray(
+            orderItems.orderId,
+            rows.map((r) => r.id),
+          ),
+        )
     : [];
   const data = rows.map((o) => ({
     id: o.id,
@@ -54,9 +68,12 @@ export async function cancelMyOrder(userId: string, orderId: string, reason?: st
   await db().transaction(async (tx) => {
     const o = await lockOrder(tx, orderId);
     if (o.status !== 'pending') {
-      throw new ConflictError('This order is already being prepared. Please contact us to cancel it.', {
-        reason: 'NOT_CANCELLABLE',
-      });
+      throw new ConflictError(
+        'This order is already being prepared. Please contact us to cancel it.',
+        {
+          reason: 'NOT_CANCELLABLE',
+        },
+      );
     }
     await transitionOrder(tx, o, 'cancelled', {
       actorId: userId,
@@ -68,17 +85,30 @@ export async function cancelMyOrder(userId: string, orderId: string, reason?: st
 }
 
 /** Bank-transfer customers submit a reference (and optional screenshot URL) for verification (D-014). */
-export async function submitPaymentProof(userId: string, orderId: string, input: { reference: string; proofUrl?: string | null }) {
+export async function submitPaymentProof(
+  userId: string,
+  orderId: string,
+  input: { reference: string; proofUrl?: string | null },
+) {
   const o = await ownedOrder(userId, orderId);
-  if (o.paymentMethod !== 'bank_transfer') throw new ConflictError('This order is not paid by bank transfer');
+  if (o.paymentMethod !== 'bank_transfer')
+    throw new ConflictError('This order is not paid by bank transfer');
   if (o.status === 'cancelled') throw new ConflictError('This order was cancelled');
   if (o.paymentStatus === 'paid') throw new ConflictError('Payment has already been verified');
   await db().transaction(async (tx) => {
     await tx
       .update(payments)
-      .set({ providerRef: input.reference, proofUrl: input.proofUrl ?? null, status: 'pending_verification', provider: 'bank_transfer' })
+      .set({
+        providerRef: input.reference,
+        proofUrl: input.proofUrl ?? null,
+        status: 'pending_verification',
+        provider: 'bank_transfer',
+      })
       .where(eq(payments.orderId, orderId));
-    await tx.update(orders).set({ paymentStatus: 'pending_verification' }).where(eq(orders.id, orderId));
+    await tx
+      .update(orders)
+      .set({ paymentStatus: 'pending_verification' })
+      .where(eq(orders.id, orderId));
   });
   return getMyOrder(userId, orderId);
 }

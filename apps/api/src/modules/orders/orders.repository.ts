@@ -22,7 +22,12 @@ export async function transitionOrder(
   ex: Executor,
   order: OrderRow,
   to: OrderStatus,
-  opts: { actorId: string | null; note?: string | null; customerVisible?: boolean; extra?: Partial<OrderRow> },
+  opts: {
+    actorId: string | null;
+    note?: string | null;
+    customerVisible?: boolean;
+    extra?: Partial<OrderRow>;
+  },
 ): Promise<OrderRow> {
   if (!canTransition(order.status, to)) {
     throw new ConflictError(`Cannot change order from ${order.status} to ${to}`, {
@@ -57,9 +62,21 @@ export async function transitionOrder(
 
 export async function loadOrderParts(ex: Executor, orderId: string) {
   const [items, history, pays] = await Promise.all([
-    ex.select().from(orderItems).where(eq(orderItems.orderId, orderId)).orderBy(asc(orderItems.createdAt)),
-    ex.select().from(orderStatusHistory).where(eq(orderStatusHistory.orderId, orderId)).orderBy(asc(orderStatusHistory.createdAt)),
-    ex.select().from(payments).where(eq(payments.orderId, orderId)).orderBy(asc(payments.createdAt)),
+    ex
+      .select()
+      .from(orderItems)
+      .where(eq(orderItems.orderId, orderId))
+      .orderBy(asc(orderItems.createdAt)),
+    ex
+      .select()
+      .from(orderStatusHistory)
+      .where(eq(orderStatusHistory.orderId, orderId))
+      .orderBy(asc(orderStatusHistory.createdAt)),
+    ex
+      .select()
+      .from(payments)
+      .where(eq(payments.orderId, orderId))
+      .orderBy(asc(payments.createdAt)),
   ]);
   return { items, history, payments: pays };
 }

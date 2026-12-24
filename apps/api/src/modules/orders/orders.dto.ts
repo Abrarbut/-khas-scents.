@@ -9,7 +9,10 @@ type Payment = typeof payments.$inferSelect;
  * Customer-safe order view (spec §4.9): never includes admin notes,
  * formulas, supplier details or internal costs.
  */
-export function customerOrder(o: OrderRow, parts: { items: Item[]; history: History[]; payments: Payment[] }) {
+export function customerOrder(
+  o: OrderRow,
+  parts: { items: Item[]; history: History[]; payments: Payment[] },
+) {
   const payment = parts.payments.at(-1);
   return {
     id: o.id,
@@ -52,7 +55,11 @@ export function customerOrder(o: OrderRow, parts: { items: Item[]; history: Hist
       .filter((h) => h.isCustomerVisible)
       .map((h) => ({ status: h.toStatus, at: h.createdAt })),
     payment: payment
-      ? { status: payment.status, reference: payment.providerRef, submittedProof: !!payment.proofUrl }
+      ? {
+          status: payment.status,
+          reference: payment.providerRef,
+          submittedProof: !!payment.proofUrl,
+        }
       : null,
   };
 }

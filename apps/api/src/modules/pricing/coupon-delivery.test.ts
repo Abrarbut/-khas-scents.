@@ -23,25 +23,46 @@ describe('evaluateCoupon', () => {
   });
 
   it('caps percentage discounts at maxDiscount', () => {
-    expect(evaluateCoupon(coupon({ maxDiscount: '300' }), '2500', 0)).toEqual({ ok: true, discount: '300.00' });
+    expect(evaluateCoupon(coupon({ maxDiscount: '300' }), '2500', 0)).toEqual({
+      ok: true,
+      discount: '300.00',
+    });
   });
 
   it('never discounts more than the subtotal', () => {
-    expect(evaluateCoupon(coupon({ type: 'fixed', value: '1000' }), '400', 0)).toEqual({ ok: true, discount: '400.00' });
+    expect(evaluateCoupon(coupon({ type: 'fixed', value: '1000' }), '400', 0)).toEqual({
+      ok: true,
+      discount: '400.00',
+    });
   });
 
   it('enforces dates, limits and minimums', () => {
     const now = new Date('2027-01-10T00:00:00Z');
-    expect(evaluateCoupon(coupon({ isActive: false }), '100', 0, now)).toMatchObject({ reason: 'inactive' });
-    expect(evaluateCoupon(coupon({ startsAt: new Date('2027-02-01') }), '100', 0, now)).toMatchObject({ reason: 'not_started' });
-    expect(evaluateCoupon(coupon({ expiresAt: new Date('2027-01-01') }), '100', 0, now)).toMatchObject({ reason: 'expired' });
-    expect(evaluateCoupon(coupon({ usageLimit: 5, usedCount: 5 }), '100', 0, now)).toMatchObject({ reason: 'usage_limit' });
-    expect(evaluateCoupon(coupon({ perUserLimit: 1 }), '100', 1, now)).toMatchObject({ reason: 'user_limit' });
-    expect(evaluateCoupon(coupon({ minOrderTotal: '2000' }), '1999.99', 0, now)).toMatchObject({ reason: 'min_total' });
+    expect(evaluateCoupon(coupon({ isActive: false }), '100', 0, now)).toMatchObject({
+      reason: 'inactive',
+    });
+    expect(
+      evaluateCoupon(coupon({ startsAt: new Date('2027-02-01') }), '100', 0, now),
+    ).toMatchObject({ reason: 'not_started' });
+    expect(
+      evaluateCoupon(coupon({ expiresAt: new Date('2027-01-01') }), '100', 0, now),
+    ).toMatchObject({ reason: 'expired' });
+    expect(evaluateCoupon(coupon({ usageLimit: 5, usedCount: 5 }), '100', 0, now)).toMatchObject({
+      reason: 'usage_limit',
+    });
+    expect(evaluateCoupon(coupon({ perUserLimit: 1 }), '100', 1, now)).toMatchObject({
+      reason: 'user_limit',
+    });
+    expect(evaluateCoupon(coupon({ minOrderTotal: '2000' }), '1999.99', 0, now)).toMatchObject({
+      reason: 'min_total',
+    });
   });
 
   it('rounds percentage discounts to paisa', () => {
-    expect(evaluateCoupon(coupon({ value: '15' }), '333.33', 0)).toEqual({ ok: true, discount: '50.00' });
+    expect(evaluateCoupon(coupon({ value: '15' }), '333.33', 0)).toEqual({
+      ok: true,
+      discount: '50.00',
+    });
   });
 });
 

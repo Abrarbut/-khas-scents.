@@ -1,7 +1,13 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { CartItemInput } from '@khas/shared';
 import { db, type Executor } from '../../database/client.js';
-import { cartItems, carts, perfumeImages, perfumes, perfumeVariants } from '../../database/schema/index.js';
+import {
+  cartItems,
+  carts,
+  perfumeImages,
+  perfumes,
+  perfumeVariants,
+} from '../../database/schema/index.js';
 import { NotFoundError, ValidationError } from '../../lib/errors.js';
 import { effectiveUnitPrice, lineTotal } from '../pricing/pricing.js';
 
@@ -52,11 +58,15 @@ export async function getCartLines(ex: Executor, userId: string): Promise<CartLi
 
   const perfumeIds = [...new Set(rows.map((r) => r.perfume.id))];
   const images = perfumeIds.length
-    ? await ex.select().from(perfumeImages).where(and(inArray(perfumeImages.perfumeId, perfumeIds), eq(perfumeImages.isPrimary, true)))
+    ? await ex
+        .select()
+        .from(perfumeImages)
+        .where(and(inArray(perfumeImages.perfumeId, perfumeIds), eq(perfumeImages.isPrimary, true)))
     : [];
 
   return rows.map(({ item, variant, perfume }) => {
-    const sellable = variant.isActive && !variant.archivedAt && perfume.isActive && !perfume.archivedAt;
+    const sellable =
+      variant.isActive && !variant.archivedAt && perfume.isActive && !perfume.archivedAt;
     const issue: CartIssue | null = !sellable
       ? 'unavailable'
       : item.quantity < variant.minOrderQty
@@ -91,14 +101,21 @@ async function sellableVariant(ex: Executor, variantId: string) {
     .from(perfumeVariants)
     .innerJoin(perfumes, eq(perfumes.id, perfumeVariants.perfumeId))
     .where(eq(perfumeVariants.id, variantId));
-  if (!row || !row.variant.isActive || row.variant.archivedAt || !row.perfume.isActive || row.perfume.archivedAt) {
+  if (
+    !row ||
+    !row.variant.isActive ||
+    row.variant.archivedAt ||
+    !row.perfume.isActive ||
+    row.perfume.archivedAt
+  ) {
     throw new NotFoundError('Product size');
   }
   return row.variant;
 }
 
 function assertQuantity(v: { minOrderQty: number; maxOrderQty: number | null }, quantity: number) {
-  if (quantity < v.minOrderQty) throw new ValidationError(`Minimum order quantity is ${v.minOrderQty}`);
+  if (quantity < v.minOrderQty)
+    throw new ValidationError(`Minimum order quantity is ${v.minOrderQty}`);
   if (v.maxOrderQty != null && quantity > v.maxOrderQty) {
     throw new ValidationError(`Maximum order quantity is ${v.maxOrderQty}`);
   }
@@ -153,7 +170,8 @@ export async function mergeItems(userId: string, items: CartItemInput[]) {
   await db().transaction(async (tx) => {
     const cartId = await ensureCart(tx, userId);
     const byVariant = new Map<string, number>();
-    for (const i of items) byVariant.set(i.variantId, (byVariant.get(i.variantId) ?? 0) + i.quantity);
+    for (const i of items)
+      byVariant.set(i.variantId, (byVariant.get(i.variantId) ?? 0) + i.quantity);
     if (!byVariant.size) return;
 
     const variants = await tx
@@ -161,10 +179,15 @@ export async function mergeItems(userId: string, items: CartItemInput[]) {
       .from(perfumeVariants)
       .innerJoin(perfumes, eq(perfumes.id, perfumeVariants.perfumeId))
       .where(inArray(perfumeVariants.id, [...byVariant.keys()]));
-    const existing = await tx.select().from(cartItems).where(eq(cartItems.cartId, cartId)).for('update');
+    const existing = await tx
+      .select()
+      .from(cartItems)
+      .where(eq(cartItems.cartId, cartId))
+      .for('update');
 
     for (const { variant, perfume } of variants) {
-      if (!variant.isActive || variant.archivedAt || !perfume.isActive || perfume.archivedAt) continue;
+      if (!variant.isActive || variant.archivedAt || !perfume.isActive || perfume.archivedAt)
+        continue;
       const current = existing.find((e) => e.variantId === variant.id);
       const wanted = (current?.quantity ?? 0) + byVariant.get(variant.id)!;
       const quantity = Math.max(variant.minOrderQty, Math.min(variant.maxOrderQty ?? 999, wanted));

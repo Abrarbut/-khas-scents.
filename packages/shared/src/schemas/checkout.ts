@@ -51,7 +51,10 @@ export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
 export const paymentProofSchema = z.object({
   reference: z.string().trim().min(3).max(100),
-  proofUrl: z.url({ protocol: /^https?$/ }).max(1000).nullish(),
+  proofUrl: z
+    .url({ protocol: /^https?$/ })
+    .max(1000)
+    .nullish(),
 });
 
 export const couponInputSchema = z

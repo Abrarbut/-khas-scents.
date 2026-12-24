@@ -4,8 +4,18 @@ import { canTransition, isGuarded, ORDER_TRANSITIONS } from './order-status.js';
 
 describe('order status machine', () => {
   it('follows the happy path', () => {
-    const path = ['pending', 'confirmed', 'in_production', 'quality_check', 'packaging', 'ready_for_dispatch', 'shipped', 'delivered'] as const;
-    for (let i = 0; i < path.length - 1; i++) expect(canTransition(path[i]!, path[i + 1]!)).toBe(true);
+    const path = [
+      'pending',
+      'confirmed',
+      'in_production',
+      'quality_check',
+      'packaging',
+      'ready_for_dispatch',
+      'shipped',
+      'delivered',
+    ] as const;
+    for (let i = 0; i < path.length - 1; i++)
+      expect(canTransition(path[i]!, path[i + 1]!)).toBe(true);
   });
 
   it('rejects skipping steps and going backwards', () => {

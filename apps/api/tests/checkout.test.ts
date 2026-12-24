@@ -4,7 +4,12 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { db } from '../src/database/client.js';
-import { coupons, deliveryRules, orderItems, perfumeVariants } from '../src/database/schema/index.js';
+import {
+  coupons,
+  deliveryRules,
+  orderItems,
+  perfumeVariants,
+} from '../src/database/schema/index.js';
 import { resetDatabase } from './helpers/db.js';
 import { makePerfume } from './helpers/fixtures.js';
 import { createUser } from './helpers/users.js';
@@ -15,7 +20,12 @@ let customer: User;
 let v30: string;
 let v50: string;
 
-const address = { recipientName: 'Ayesha Khan', phone: '0300-1234567', line1: 'House 12, Street 4', city: 'Lahore' };
+const address = {
+  recipientName: 'Ayesha Khan',
+  phone: '0300-1234567',
+  line1: 'House 12, Street 4',
+  city: 'Lahore',
+};
 const key = () => `test-${randomUUID()}`;
 
 const addToCart = (u: User, variantId: string, quantity: number) =>
@@ -44,7 +54,13 @@ describe('server cart', () => {
     const res = await addToCart(customer, v50, 1);
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual([
-      expect.objectContaining({ variantId: v50, quantity: 3, unitPrice: '1200.00', lineTotal: '3600.00', issue: null }),
+      expect.objectContaining({
+        variantId: v50,
+        quantity: 3,
+        unitPrice: '1200.00',
+        lineTotal: '3600.00',
+        issue: null,
+      }),
     ]);
   });
 
@@ -59,9 +75,17 @@ describe('server cart', () => {
     const res = await request(app)
       .post('/api/v1/cart/merge')
       .set(customer.auth)
-      .send({ items: [{ variantId: v50, quantity: 4 }, { variantId: v30, quantity: 1 }, { variantId: randomUUID(), quantity: 1 }] });
+      .send({
+        items: [
+          { variantId: v50, quantity: 4 },
+          { variantId: v30, quantity: 1 },
+          { variantId: randomUUID(), quantity: 1 },
+        ],
+      });
     expect(res.status).toBe(200);
-    const byVariant = Object.fromEntries(res.body.data.map((l: { variantId: string; quantity: number }) => [l.variantId, l.quantity]));
+    const byVariant = Object.fromEntries(
+      res.body.data.map((l: { variantId: string; quantity: number }) => [l.variantId, l.quantity]),
+    );
     expect(byVariant).toEqual({ [v50]: 5, [v30]: 1 });
   });
 
@@ -72,12 +96,21 @@ describe('server cart', () => {
     expect(res.body.data[0].issue).toBe('unavailable');
   });
 
-  it("keeps carts private to their owner", async () => {
+  it('keeps carts private to their owner', async () => {
     const other = await createUser();
     const added = await addToCart(customer, v30, 1);
     const itemId = added.body.data[0].id;
-    expect((await request(app).patch(`/api/v1/cart/items/${itemId}`).set(other.auth).send({ quantity: 2 })).status).toBe(404);
-    expect((await request(app).delete(`/api/v1/cart/items/${itemId}`).set(other.auth)).status).toBe(404);
+    expect(
+      (
+        await request(app)
+          .patch(`/api/v1/cart/items/${itemId}`)
+          .set(other.auth)
+          .send({ quantity: 2 })
+      ).status,
+    ).toBe(404);
+    expect((await request(app).delete(`/api/v1/cart/items/${itemId}`).set(other.auth)).status).toBe(
+      404,
+    );
   });
 
   it('requires sign-in', async () => {
@@ -87,13 +120,18 @@ describe('server cart', () => {
 
 describe('quote', () => {
   it('applies coupon and city delivery rules', async () => {
-    await db().insert(deliveryRules).values([
-      { city: null, charge: '300', freeAbove: '10000' },
-      { city: 'Lahore', charge: '150' },
-    ]);
+    await db()
+      .insert(deliveryRules)
+      .values([
+        { city: null, charge: '300', freeAbove: '10000' },
+        { city: 'Lahore', charge: '150' },
+      ]);
     await db().insert(coupons).values({ code: 'EID10', type: 'percentage', value: '10' });
     await addToCart(customer, v50, 2); // 2400
-    const res = await request(app).post('/api/v1/cart/quote').set(customer.auth).send({ couponCode: 'eid10', city: 'lahore' });
+    const res = await request(app)
+      .post('/api/v1/cart/quote')
+      .set(customer.auth)
+      .send({ couponCode: 'eid10', city: 'lahore' });
     expect(res.body.data).toMatchObject({
       subtotal: '2400.00',
       discountTotal: '240.00',
@@ -105,7 +143,10 @@ describe('quote', () => {
 
   it('explains invalid coupons', async () => {
     await addToCart(customer, v30, 1);
-    const res = await request(app).post('/api/v1/cart/quote').set(customer.auth).send({ couponCode: 'NOPE' });
+    const res = await request(app)
+      .post('/api/v1/cart/quote')
+      .set(customer.auth)
+      .send({ couponCode: 'NOPE' });
     expect(res.body.data.couponError).toMatch(/not valid/);
     expect(res.body.data.discountTotal).toBe('0.00');
   });
@@ -128,7 +169,13 @@ describe('checkout', () => {
     });
     expect(order.orderNumber).toMatch(/^KS-\d{6}-[2-9A-Z]{6}$/);
     expect(order.items).toEqual([
-      expect.objectContaining({ perfumeName: 'Oud Noir', volumeMl: '50.00', unitPrice: '1200.00', discountPerUnit: '300.00', quantity: 3 }),
+      expect.objectContaining({
+        perfumeName: 'Oud Noir',
+        volumeMl: '50.00',
+        unitPrice: '1200.00',
+        discountPerUnit: '300.00',
+        quantity: 3,
+      }),
     ]);
     expect(order.timeline).toEqual([expect.objectContaining({ status: 'pending' })]);
     expect(order).not.toHaveProperty('adminNotes');
@@ -137,11 +184,16 @@ describe('checkout', () => {
     expect((await request(app).get('/api/v1/cart').set(customer.auth)).body.data).toEqual([]);
 
     // Price changes later do not alter the order (spec §5.3); snapshots are immutable.
-    await db().update(perfumeVariants).set({ price: '9999', discountPrice: null }).where(eq(perfumeVariants.id, v50));
+    await db()
+      .update(perfumeVariants)
+      .set({ price: '9999', discountPrice: null })
+      .where(eq(perfumeVariants.id, v50));
     const again = await request(app).get(`/api/v1/orders/${order.id}`).set(customer.auth);
     expect(again.body.data.grandTotal).toBe('3850.00');
     expect(again.body.data.items[0].unitPrice).toBe('1200.00');
-    await expect(db().update(orderItems).set({ unitPrice: '1' }).where(eq(orderItems.orderId, order.id))).rejects.toThrow();
+    await expect(
+      db().update(orderItems).set({ unitPrice: '1' }).where(eq(orderItems.orderId, order.id)),
+    ).rejects.toThrow();
   });
 
   it('is idempotent: the same key returns the same order (spec §14.4)', async () => {
@@ -160,7 +212,11 @@ describe('checkout', () => {
   it('handles concurrent retries with the same key safely', async () => {
     await addToCart(customer, v30, 1);
     const idem = key();
-    const results = await Promise.all([checkout(customer, {}, idem), checkout(customer, {}, idem), checkout(customer, {}, idem)]);
+    const results = await Promise.all([
+      checkout(customer, {}, idem),
+      checkout(customer, {}, idem),
+      checkout(customer, {}, idem),
+    ]);
     const ids = new Set(results.filter((r) => r.status < 300).map((r) => r.body.data.id));
     expect(ids.size).toBe(1);
     expect((await request(app).get('/api/v1/orders').set(customer.auth)).body.meta.total).toBe(1);
@@ -168,7 +224,10 @@ describe('checkout', () => {
 
   it('requires an idempotency key, a phone number and a non-empty cart', async () => {
     await addToCart(customer, v30, 1);
-    const noKey = await request(app).post('/api/v1/orders').set(customer.auth).send({ paymentMethod: 'cod', address });
+    const noKey = await request(app)
+      .post('/api/v1/orders')
+      .set(customer.auth)
+      .send({ paymentMethod: 'cod', address });
     expect(noKey.status).toBe(400);
     const noPhone = await checkout(customer, { address: { ...address, phone: '' } });
     expect(noPhone.status).toBe(400);
@@ -190,7 +249,11 @@ describe('checkout', () => {
     await addToCart(customer, v30, 1);
     const ok = await checkout(customer, { couponCode: 'once' });
     expect(ok.status).toBe(201);
-    expect(ok.body.data).toMatchObject({ discountTotal: '100.00', grandTotal: '900.00', couponCode: 'ONCE' });
+    expect(ok.body.data).toMatchObject({
+      discountTotal: '100.00',
+      grandTotal: '900.00',
+      couponCode: 'ONCE',
+    });
 
     const other = await createUser();
     await addToCart(other, v30, 1);
@@ -249,11 +312,20 @@ describe('customer orders', () => {
   it('lets customers cancel pending orders only', async () => {
     await addToCart(customer, v30, 1);
     const order = (await checkout(customer)).body.data;
-    const res = await request(app).post(`/api/v1/orders/${order.id}/cancel`).set(customer.auth).send({ reason: 'Changed mind' });
+    const res = await request(app)
+      .post(`/api/v1/orders/${order.id}/cancel`)
+      .set(customer.auth)
+      .send({ reason: 'Changed mind' });
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('cancelled');
-    expect(res.body.data.timeline.map((t: { status: string }) => t.status)).toEqual(['pending', 'cancelled']);
-    const again = await request(app).post(`/api/v1/orders/${order.id}/cancel`).set(customer.auth).send({});
+    expect(res.body.data.timeline.map((t: { status: string }) => t.status)).toEqual([
+      'pending',
+      'cancelled',
+    ]);
+    const again = await request(app)
+      .post(`/api/v1/orders/${order.id}/cancel`)
+      .set(customer.auth)
+      .send({});
     expect(again.status).toBe(409);
   });
 
@@ -266,6 +338,9 @@ describe('customer orders', () => {
       .send({ reference: 'TRX-889911' });
     expect(res.status).toBe(200);
     expect(res.body.data.paymentStatus).toBe('pending_verification');
-    expect(res.body.data.payment).toMatchObject({ status: 'pending_verification', reference: 'TRX-889911' });
+    expect(res.body.data.payment).toMatchObject({
+      status: 'pending_verification',
+      reference: 'TRX-889911',
+    });
   });
 });

@@ -14,7 +14,11 @@ const norm = (s: string) => s.trim().toLowerCase();
  * (city = null). Free when the discounted subtotal reaches `freeAbove`.
  * No configured rule means free delivery.
  */
-export function deliveryCharge(rules: DeliveryRule[], city: string | null | undefined, subtotalAfterDiscount: string): string {
+export function deliveryCharge(
+  rules: DeliveryRule[],
+  city: string | null | undefined,
+  subtotalAfterDiscount: string,
+): string {
   const active = rules.filter((r) => r.isActive);
   const rule =
     (city ? active.find((r) => r.city && norm(r.city) === norm(city)) : undefined) ??

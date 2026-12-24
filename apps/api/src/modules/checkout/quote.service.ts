@@ -21,7 +21,10 @@ export interface Quote {
 }
 
 export async function findCoupon(ex: Executor, code: string, opts: { lock?: boolean } = {}) {
-  const q = ex.select().from(coupons).where(sql`lower(${coupons.code}) = lower(${code})`);
+  const q = ex
+    .select()
+    .from(coupons)
+    .where(sql`lower(${coupons.code}) = lower(${code})`);
   const [row] = opts.lock ? await q.for('update') : await q;
   return row;
 }

@@ -41,10 +41,18 @@ async function resolveAddress(tx: Tx, userId: string, input: CheckoutInput) {
   }
   const a = input.address!;
   if (input.saveAddress) {
-    const [{ n }] = (await tx.select({ n: count() }).from(addresses).where(eq(addresses.userId, userId))) as [{ n: number }];
+    const [{ n }] = (await tx
+      .select({ n: count() })
+      .from(addresses)
+      .where(eq(addresses.userId, userId))) as [{ n: number }];
     if (n < 10) await tx.insert(addresses).values({ ...a, userId, isDefault: n === 0 });
   }
-  return { ...a, line2: a.line2 ?? null, postalCode: a.postalCode ?? null, instructions: a.instructions ?? null };
+  return {
+    ...a,
+    line2: a.line2 ?? null,
+    postalCode: a.postalCode ?? null,
+    instructions: a.instructions ?? null,
+  };
 }
 
 /**
@@ -54,28 +62,38 @@ async function resolveAddress(tx: Tx, userId: string, input: CheckoutInput) {
  */
 export async function placeOrder(userId: string, input: CheckoutInput, idempotencyKey: string) {
   const replay = await existingOrder(db(), userId, idempotencyKey);
-  if (replay) return { order: customerOrder(replay, await loadOrderParts(db(), replay.id)), replayed: true };
+  if (replay)
+    return { order: customerOrder(replay, await loadOrderParts(db(), replay.id)), replayed: true };
 
   try {
     const orderId = await db().transaction(async (tx) => {
       // Serialise checkouts per customer (COD limit, coupon per-user limits).
-      const [profile] = await tx.select().from(profiles).where(eq(profiles.id, userId)).for('update');
+      const [profile] = await tx
+        .select()
+        .from(profiles)
+        .where(eq(profiles.id, userId))
+        .for('update');
       if (!profile) throw new NotFoundError('Profile');
 
       const again = await existingOrder(tx, userId, idempotencyKey);
       if (again) return again.id;
 
       const enabled = await getSetting('payments.enabled', tx);
-      if (!enabled.includes(input.paymentMethod)) throw new ValidationError('This payment method is not available');
+      if (!enabled.includes(input.paymentMethod))
+        throw new ValidationError('This payment method is not available');
 
       if (input.paymentMethod === 'cod') {
         const limit = await getSetting('orders.maxPendingCodPerCustomer', tx);
         const [{ n }] = (await tx
           .select({ n: count() })
           .from(orders)
-          .where(and(eq(orders.userId, userId), eq(orders.paymentMethod, 'cod'), eq(orders.status, 'pending')))) as [
-          { n: number },
-        ];
+          .where(
+            and(
+              eq(orders.userId, userId),
+              eq(orders.paymentMethod, 'cod'),
+              eq(orders.status, 'pending'),
+            ),
+          )) as [{ n: number }];
         if (n >= limit) {
           throw new ConflictError(
             `You already have ${n} cash-on-delivery orders awaiting confirmation. Please wait for them to be confirmed.`,
@@ -85,15 +103,23 @@ export async function placeOrder(userId: string, input: CheckoutInput, idempoten
       }
 
       const address = await resolveAddress(tx, userId, input);
-      const quote = await quoteCart(tx, userId, { couponCode: input.couponCode, city: address.city }, { lockCoupon: true });
+      const quote = await quoteCart(
+        tx,
+        userId,
+        { couponCode: input.couponCode, city: address.city },
+        { lockCoupon: true },
+      );
       if (quote.hasIssues) {
         throw new ConflictError('Some items in your cart need attention', {
           reason: 'CART_ISSUES',
-          lines: quote.lines.filter((l) => l.issue).map((l) => ({ variantId: l.variantId, issue: l.issue })),
+          lines: quote.lines
+            .filter((l) => l.issue)
+            .map((l) => ({ variantId: l.variantId, issue: l.issue })),
         });
       }
       if (quote.itemCount === 0) throw new ValidationError('Your cart is empty');
-      if (input.couponCode && !quote.coupon) throw new ValidationError(quote.couponError ?? 'Invalid coupon');
+      if (input.couponCode && !quote.coupon)
+        throw new ValidationError(quote.couponError ?? 'Invalid coupon');
 
       const [order] = await tx
         .insert(orders)
@@ -135,14 +161,23 @@ export async function placeOrder(userId: string, input: CheckoutInput, idempoten
           lineTotal: l.lineTotal,
         })),
       );
-      await tx.insert(orderStatusHistory).values({ orderId: order!.id, toStatus: 'pending', actorId: userId });
-      await tx.insert(payments).values({ orderId: order!.id, method: input.paymentMethod, amount: quote.grandTotal });
+      await tx
+        .insert(orderStatusHistory)
+        .values({ orderId: order!.id, toStatus: 'pending', actorId: userId });
+      await tx
+        .insert(payments)
+        .values({ orderId: order!.id, method: input.paymentMethod, amount: quote.grandTotal });
 
       if (quote.coupon) {
         const bumped = await tx
           .update(coupons)
           .set({ usedCount: sql`${coupons.usedCount} + 1` })
-          .where(and(eq(coupons.id, quote.coupon.id), or(isNull(coupons.usageLimit), sql`${coupons.usedCount} < ${coupons.usageLimit}`)))
+          .where(
+            and(
+              eq(coupons.id, quote.coupon.id),
+              or(isNull(coupons.usageLimit), sql`${coupons.usedCount} < ${coupons.usageLimit}`),
+            ),
+          )
           .returning({ id: coupons.id });
         if (!bumped.length) throw new ConflictError('This coupon has reached its usage limit');
         await tx.insert(couponRedemptions).values({
@@ -153,7 +188,8 @@ export async function placeOrder(userId: string, input: CheckoutInput, idempoten
         });
       }
 
-      if (!profile.phone) await tx.update(profiles).set({ phone: address.phone }).where(eq(profiles.id, userId));
+      if (!profile.phone)
+        await tx.update(profiles).set({ phone: address.phone }).where(eq(profiles.id, userId));
       await clearCart(tx, userId);
       return order!.id;
     });
@@ -165,7 +201,11 @@ export async function placeOrder(userId: string, input: CheckoutInput, idempoten
     const code = (err as { cause?: { code?: string } })?.cause?.code;
     if (code === '23505') {
       const winner = await existingOrder(db(), userId, idempotencyKey);
-      if (winner) return { order: customerOrder(winner, await loadOrderParts(db(), winner.id)), replayed: true };
+      if (winner)
+        return {
+          order: customerOrder(winner, await loadOrderParts(db(), winner.id)),
+          replayed: true,
+        };
     }
     throw err;
   }

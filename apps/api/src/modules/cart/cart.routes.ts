@@ -29,10 +29,17 @@ cartRouter.post('/items', validate({ body: cartItemInputSchema }), async (req, r
   ok(res, await cart.addItem(req.user!.id, input<CartItemInput>(req.valid.body)));
 });
 
-cartRouter.patch('/items/:id', validate({ params: idParams, body: cartQuantitySchema }), async (req, res) => {
-  const { id } = input<{ id: string }>(req.valid.params);
-  ok(res, await cart.updateItem(req.user!.id, id, input<{ quantity: number }>(req.valid.body).quantity));
-});
+cartRouter.patch(
+  '/items/:id',
+  validate({ params: idParams, body: cartQuantitySchema }),
+  async (req, res) => {
+    const { id } = input<{ id: string }>(req.valid.params);
+    ok(
+      res,
+      await cart.updateItem(req.user!.id, id, input<{ quantity: number }>(req.valid.body).quantity),
+    );
+  },
+);
 
 cartRouter.delete('/items/:id', validate({ params: idParams }), async (req, res) => {
   const { id } = input<{ id: string }>(req.valid.params);
