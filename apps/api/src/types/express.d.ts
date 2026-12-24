@@ -8,9 +8,12 @@ export interface AuthUser {
   permissions: ReadonlySet<Permission>;
 }
 
-declare module 'express-serve-static-core' {
-  interface Request {
-    /** Set by the authenticate middleware when a valid token is present. */
-    user?: AuthUser;
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    interface Request {
+      /** Set by the authenticate middleware when a valid token is present. */
+      user?: AuthUser;
+    }
   }
 }

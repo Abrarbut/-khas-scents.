@@ -8,10 +8,13 @@ interface Schemas {
   params?: ZodType;
 }
 
-declare module 'express-serve-static-core' {
-  interface Request {
-    /** Parsed and validated input; prefer this over req.body/query/params. */
-    valid: { body?: unknown; query?: unknown; params?: unknown };
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    interface Request {
+      /** Parsed and validated input; prefer this over req.body/query/params. */
+      valid: { body?: unknown; query?: unknown; params?: unknown };
+    }
   }
 }
 
