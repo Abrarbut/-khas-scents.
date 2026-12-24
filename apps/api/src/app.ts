@@ -41,7 +41,16 @@ export function createApp(): Express {
         'X-Request-Id',
         'If-Match',
       ],
-      exposedHeaders: ['X-Request-Id', 'RateLimit', 'RateLimit-Policy', 'Retry-After'],
+      exposedHeaders: [
+        'X-Request-Id',
+        'RateLimit',
+        'RateLimit-Policy',
+        'Retry-After',
+        // Read by the web app on another origin (checkout replay, CSV export).
+        'Idempotent-Replayed',
+        'X-Export-Truncated',
+        'Content-Disposition',
+      ],
     }),
   );
   app.use(express.json({ limit: '100kb' }));
