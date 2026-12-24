@@ -19,6 +19,7 @@ import {
   profiles,
 } from '../../database/schema/index.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors.js';
+import { endOfBusinessDay, startOfBusinessDay } from '../../lib/business-day.js';
 import { toCsv, type CsvCell } from '../../lib/csv.js';
 import { money } from '../../lib/decimal.js';
 import { offsetFor } from '../../lib/http.js';
@@ -42,11 +43,8 @@ function orderFilters(q: Omit<AdminOrderQuery, 'page' | 'pageSize' | 'sort'>) {
   if (q.status) conds.push(eq(orders.status, q.status));
   if (q.paymentStatus) conds.push(eq(orders.paymentStatus, q.paymentStatus));
   if (q.paymentMethod) conds.push(eq(orders.paymentMethod, q.paymentMethod));
-  if (q.from) conds.push(gte(orders.createdAt, new Date(`${q.from}T00:00:00Z`)));
-  if (q.to)
-    conds.push(
-      lt(orders.createdAt, new Date(new Date(`${q.to}T00:00:00Z`).getTime() + 86_400_000)),
-    );
+  if (q.from) conds.push(gte(orders.createdAt, startOfBusinessDay(q.from)));
+  if (q.to) conds.push(lt(orders.createdAt, endOfBusinessDay(q.to)));
   if (q.q) {
     const term = `%${escapeLike(q.q)}%`;
     conds.push(
