@@ -245,4 +245,21 @@ describe('admin area', () => {
     expect(exported?.searchParams.has('page')).toBe(false);
     expect(createUrl).toHaveBeenCalled();
   });
+
+  it('changes the dashboard period from presets', async () => {
+    const asked: string[] = [];
+    mockApi({
+      '/me': { data: admin },
+      '/admin/analytics/summary': (url) => {
+        asked.push(`${url.searchParams.get('from')}..${url.searchParams.get('to')}`);
+        return { body: { data: summary(true) } };
+      },
+    });
+    const user = userEvent.setup();
+    const { router } = renderRoute('/admin');
+    await user.click(await screen.findByRole('button', { name: '7 days' }));
+    await waitFor(() => expect(router.state.location.search).toMatch(/from=\d{4}-\d{2}-\d{2}&to=/));
+    await waitFor(() => expect(asked.at(-1)).toMatch(/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/));
+    expect(asked[0]).toBe('null..null');
+  });
 });
