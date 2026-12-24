@@ -10,7 +10,7 @@ export const created = <T>(res: Response, data: T) => ok(res, data, 201);
 
 export const noContent = (res: Response) => res.status(204).end();
 
-export const paged = <T>(res: Response, data: T[], meta: PageMeta) =>
+export const paged = <T>(res: Response, data: T[], meta: PageMeta & Record<string, unknown>) =>
   res.status(200).json({ data, meta });
 
 export const offsetFor = (page: number, pageSize: number) => (page - 1) * pageSize;
