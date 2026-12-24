@@ -47,11 +47,11 @@ See `docs/DECISIONS.md` (D-001 … D-022).
 
 ## Database Migration Status
 
-| Migration                        | Applied (local dev/test) |
-| -------------------------------- | ------------------------ |
-| 0000_extensions                  | yes                      |
-| 0001_initial_schema              | yes                      |
-| 0002_security_rls_and_ledger     | yes                      |
+| Migration                    | Applied (local dev/test) |
+| ---------------------------- | ------------------------ |
+| 0000_extensions              | yes                      |
+| 0001_initial_schema          | yes                      |
+| 0002_security_rls_and_ledger | yes                      |
 
 ## Tests Executed
 
