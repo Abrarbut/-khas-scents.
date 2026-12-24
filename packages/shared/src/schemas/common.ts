@@ -35,3 +35,6 @@ export const phoneSchema = z
   .string()
   .trim()
   .regex(/^\+?[0-9][0-9\s-]{8,18}$/, 'Enter a valid phone number');
+
+/** Absolute http(s) URL only — rejects javascript:, data: and other schemes. */
+export const httpUrlSchema = z.url({ protocol: /^https?$/, hostname: z.regexes.domain }).max(1000);

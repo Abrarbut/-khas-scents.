@@ -44,3 +44,17 @@ describe('phoneSchema', () => {
     expect(phoneSchema.safeParse('call me').success).toBe(false);
   });
 });
+
+describe('httpUrlSchema', () => {
+  it('accepts http and https urls', async () => {
+    const { httpUrlSchema } = await import('./common.js');
+    expect(httpUrlSchema.safeParse('https://cdn.example.com/a.jpg').success).toBe(true);
+    expect(httpUrlSchema.safeParse('http://localhost.example/a.jpg').success).toBe(true);
+  });
+  it('rejects dangerous schemes', async () => {
+    const { httpUrlSchema } = await import('./common.js');
+    expect(httpUrlSchema.safeParse('javascript:alert(1)').success).toBe(false);
+    expect(httpUrlSchema.safeParse('data:image/png;base64,AAA').success).toBe(false);
+    expect(httpUrlSchema.safeParse('ftp://example.com/x').success).toBe(false);
+  });
+});
