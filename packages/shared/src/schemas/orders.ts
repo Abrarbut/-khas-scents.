@@ -70,6 +70,15 @@ export const finishBatchSchema = z.object({
 });
 export type FinishBatchInput = z.infer<typeof finishBatchSchema>;
 
+export const closeCancelledSchema = z.object({
+  returns: z
+    .array(z.object({ itemId: z.uuid(), quantity: positiveQtySchema }))
+    .max(80)
+    .default([]),
+  notes: z.string().trim().max(2000).nullish(),
+});
+export type CloseCancelledInput = z.infer<typeof closeCancelledSchema>;
+
 export const qualityCheckSchema = z
   .object({
     result: z.enum(['pass', 'fail']),
