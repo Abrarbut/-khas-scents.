@@ -13,7 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env src/database/migrate.ts",
     "db:migrate:test": "tsx --env-file-if-exists=.env.test src/database/migrate.ts",
-    "grant-owner": "tsx --env-file-if-exists=.env scripts/grant-owner.ts"
+    "grant-owner": "tsx --env-file-if-exists=.env scripts/grant-owner.ts",
+    "db:seed": "tsx --env-file-if-exists=.env src/database/seed.ts"
   },
   "dependencies": {
     "@khas/shared": "workspace:*",
