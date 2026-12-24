@@ -23,7 +23,6 @@ import {
   type PackagingSpec,
 } from './formula-math.js';
 
-
 async function assertPerfume(ex: Executor, perfumeId: string) {
   const [p] = await ex.select({ id: perfumes.id }).from(perfumes).where(eq(perfumes.id, perfumeId));
   if (!p) throw new NotFoundError('Perfume');
@@ -104,17 +103,15 @@ export async function activeFormula(ex: Executor, perfumeId: string) {
 
 async function writeIngredients(ex: Executor, formulaId: string, input: FormulaInput) {
   await ex.delete(formulaItems).where(eq(formulaItems.formulaId, formulaId));
-  await ex
-    .insert(formulaItems)
-    .values(
-      input.ingredients.map((i) => ({
-        formulaId,
-        itemId: i.itemId,
-        quantity: i.quantity,
-        unit: i.unit,
-        notes: i.notes ?? null,
-      })),
-    );
+  await ex.insert(formulaItems).values(
+    input.ingredients.map((i) => ({
+      formulaId,
+      itemId: i.itemId,
+      quantity: i.quantity,
+      unit: i.unit,
+      notes: i.notes ?? null,
+    })),
+  );
 }
 
 export async function createFormula(req: Request, perfumeId: string, input: FormulaInput) {
