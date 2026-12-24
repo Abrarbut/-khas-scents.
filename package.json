@@ -1,0 +1,20 @@
+{
+  "name": "khas-scents",
+  "private": true,
+  "description": "Khas Scents perfume e-commerce and business management platform",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @khas/api --filter @khas/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r test",
+    "test:unit": "pnpm --filter @khas/api test:unit"
+  }
+}
