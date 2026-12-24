@@ -24,7 +24,10 @@
   same issued-quantity fallback as analytics; admin tables scroll on
   phones and label their action columns; customer payment-proof links
   show their domain with a verification warning.
-- **Tests executed:** shared 39, api 183, web 66 — all passing; lint,
+- **Later the same night:** Pakistan business-day date filters (D-026)
+  and dashboard period presets; low-stock admin email alerts; WCAG AA
+  contrast fixes; vendor chunk splitting; field description fix.
+- **Tests executed:** shared 39, api 187, web 71 — all passing; lint,
   typecheck, format and `pnpm build` clean.
 - **Known limitations:** Supabase, Google OAuth, storage and email need
   owner credentials; no online gateway yet; Playwright E2E and deployment
