@@ -36,12 +36,12 @@ state.
 
 ## Phase 2 — Authentication and authorization
 
-- [ ] JWT verification (JWKS / HS256) middleware
-- [ ] Profile bootstrap on first authenticated request
-- [ ] Roles, permission map, `authorize()` middleware
-- [ ] `GET/PATCH /me`, address CRUD
-- [ ] Owner-only role management endpoint; self-elevation impossible
-- [ ] Web: Supabase client, sign-in/up, Google OAuth, reset password, guards
+- [x] JWT verification (JWKS / HS256) middleware
+- [x] Profile bootstrap on first authenticated request
+- [x] Roles, permission map, `authorize()` middleware
+- [x] `GET/PATCH /me`, address CRUD
+- [x] Owner-only role management endpoint; self-elevation impossible
+- [x] Web: Supabase client, sign-in/up, Google OAuth, reset password, guards
 - **Acceptance:** customers cannot reach admin APIs (tests); expired /
   forged tokens rejected; role grant restricted to owner.
 
