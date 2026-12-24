@@ -5,10 +5,12 @@ import {
   LogOut,
   Package,
   Receipt,
+  Shapes,
   Settings,
   ShoppingBag,
   Store,
   Tag,
+  Users,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
@@ -41,6 +43,8 @@ const NAV: NavItem[] = [
     icon: Tag,
     permission: 'marketing:write',
   },
+  { to: '/admin/catalog', label: 'Categories & sizes', icon: Shapes, permission: 'catalog:write' },
+  { to: '/admin/users', label: 'Customers & team', icon: Users, permission: 'customers:read' },
   { to: '/admin/expenses', label: 'Expenses', icon: Receipt, permission: 'finance:read' },
   { to: '/admin/settings', label: 'Settings', icon: Settings, permission: 'settings:write' },
 ];
