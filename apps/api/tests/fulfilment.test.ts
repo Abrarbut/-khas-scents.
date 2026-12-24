@@ -292,6 +292,49 @@ describe('production (spec E, F, G)', () => {
   });
 });
 
+describe('cancellation after production started', () => {
+  it('closes the cancelled batch, returning reusable materials and recording the rest as wastage', async () => {
+    const order = await placeOrder(2);
+    await move(order.id, 'confirmed');
+    const started = (await move(order.id, 'in_production')).body.data;
+    const batchId = started.batches[0].id;
+    expect((await stock(oil.id)).physical).toBe('85.0000');
+
+    expect(
+      (await move(order.id, 'cancelled', { note: 'Customer cancelled by phone' })).status,
+    ).toBe(200);
+    const close = (body: object) =>
+      request(app)
+        .post(`/api/v1/admin/production-batches/${batchId}/close-cancelled`)
+        .set(admin.auth)
+        .send(body);
+
+    expect((await close({ returns: [{ itemId: oil.id, quantity: '25' }] })).status).toBe(400);
+    const res = await close({
+      returns: [
+        { itemId: oil.id, quantity: '15' },
+        { itemId: bottle.id, quantity: '2' },
+      ],
+    });
+    expect(res.status).toBe(200);
+    expect((await stock(oil.id)).physical).toBe('100.0000');
+    expect((await stock(bottle.id)).physical).toBe('40.0000');
+    expect((await stock(alcohol.id)).physical).toBe('9920.0000');
+
+    const detail = await request(app)
+      .get(`/api/v1/admin/production-batches/${batchId}`)
+      .set(admin.auth);
+    const wasted = Object.fromEntries(
+      detail.body.data.wastage.map((w: { itemId: string; quantity: string }) => [
+        w.itemId,
+        w.quantity,
+      ]),
+    );
+    expect(wasted).toEqual({ [oil.id]: '5.0000', [alcohol.id]: '80.0000' });
+    expect((await close({ returns: [] })).status).toBe(409);
+  });
+});
+
 describe('admin order management (spec H)', () => {
   it('H: rejects invalid transitions', async () => {
     const order = await placeOrder(1);
