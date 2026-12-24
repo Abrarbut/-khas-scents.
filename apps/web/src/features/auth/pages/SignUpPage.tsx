@@ -56,7 +56,7 @@ export function SignUpPage() {
       subtitle="Browse freely — an account is only needed to order"
     >
       <GoogleButton next={next} />
-      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-charcoal-700/60">
+      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-charcoal-700/75">
         <span className="h-px flex-1 bg-beige-300" /> or{' '}
         <span className="h-px flex-1 bg-beige-300" />
       </div>
