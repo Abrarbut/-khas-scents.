@@ -75,6 +75,42 @@ async function send(path: string, opts: RequestOptions = {}) {
   return json as { data: unknown; meta?: PageMeta } | null;
 }
 
+/**
+ * Authenticated file download (e.g. CSV export): fetches with the bearer
+ * token and saves the response through a temporary object URL.
+ */
+export async function downloadFile(
+  path: string,
+  filename: string,
+  query?: RequestOptions['query'],
+) {
+  const token = await getToken();
+  const res = await fetch(buildUrl(path, query), {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  }).catch(() => {
+    throw new ApiClientError(
+      0,
+      'NETWORK_ERROR',
+      'Unable to reach the server. Check your connection.',
+    );
+  });
+  if (!res.ok) {
+    const e = ((await res.json().catch(() => null)) as ApiError | null)?.error;
+    throw new ApiClientError(
+      res.status,
+      e?.code ?? 'INTERNAL_ERROR',
+      e?.message ?? `Download failed (${res.status})`,
+    );
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+  return { truncated: res.headers.get('X-Export-Truncated') === 'true' };
+}
+
 export const api = {
   async get<T>(path: string, opts?: Omit<RequestOptions, 'method' | 'body'>): Promise<T> {
     return (await send(path, opts))?.data as T;
