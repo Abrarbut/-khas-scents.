@@ -49,6 +49,9 @@ describe('homepage sections', () => {
           : { body: { data: [perfumeFixture()], meta: { page: 1, pageSize: 4, total: 1 } } },
       '/categories': { data: [{ id: 'c1', name: 'Attar', slug: 'attar', description: null }] },
       '/settings': { data: { 'contact.whatsapp': '923001234567' } },
+      '/testimonials': {
+        data: [{ id: 't1', authorName: 'Ayesha', quote: 'Lovely and long lasting.', rating: 4 }],
+      },
     });
     renderRoute('/');
     expect(await screen.findByRole('heading', { name: 'Featured' })).toBeInTheDocument();
@@ -58,6 +61,8 @@ describe('homepage sections', () => {
       'href',
       '/shop?category=attar',
     );
+    expect(await screen.findByText(/lovely and long lasting/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('4 out of 5 stars')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /ask us on whatsapp/i })).toHaveAttribute(
       'href',
       expect.stringContaining('wa.me/923001234567'),
