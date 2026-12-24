@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { PAYMENT_METHOD_LABELS, type PaymentStatus } from '@khas/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -9,7 +9,8 @@ import { Spinner } from '@/components/ui/Spinner';
 import { usePublicSettings } from '@/features/settings/useSettings';
 import { formatDate, formatMl, formatMoney } from '@/lib/format';
 import { whatsappLink } from '@/lib/whatsapp';
-import { useCancelOrder, useMyOrder, useSubmitPaymentProof } from './api';
+import { useCartStore } from '@/stores/cart';
+import { useCancelOrder, useMyOrder, useReorder, useSubmitPaymentProof } from './api';
 import { OrderStatusBadge } from './OrderStatusBadge';
 import { OrderTimeline } from './OrderTimeline';
 import { OrderTotals } from './OrderTotals';
@@ -111,6 +112,7 @@ export function OrderDetailPage() {
             </h2>
             <OrderTimeline status={order.status} timeline={order.timeline} />
           </section>
+          <ReorderSection orderId={order.id} />
           <CancelSection order={order} />
           <HelpSection orderNumber={order.orderNumber} />
         </aside>
@@ -218,6 +220,44 @@ function CancelSection({ order }: { order: CustomerOrder }) {
           Cancel order
         </Button>
       )}
+    </section>
+  );
+}
+
+function ReorderSection({ orderId }: { orderId: string }) {
+  const reorder = useReorder(orderId);
+  const add = useCartStore((s) => s.add);
+  const navigate = useNavigate();
+  const [skipped, setSkipped] = useState<string[]>([]);
+  return (
+    <section className="space-y-2 text-sm">
+      <Button
+        variant="outline"
+        size="sm"
+        loading={reorder.isPending}
+        onClick={() =>
+          reorder.mutate(undefined, {
+            onSuccess: (lines) => {
+              const available = lines.filter((l) => l.available);
+              for (const { available: _a, ...line } of available) add(line);
+              const missing = lines.filter((l) => !l.available).map((l) => l.perfumeName);
+              setSkipped(missing);
+              if (available.length && !missing.length) void navigate('/cart');
+            },
+          })
+        }
+      >
+        Order again
+      </Button>
+      {skipped.length > 0 && (
+        <Alert tone="warning">
+          No longer available: {skipped.join(', ')}.{' '}
+          <Link to="/cart" className="underline">
+            Go to cart
+          </Link>
+        </Alert>
+      )}
+      {reorder.isError && <Alert tone="error">{reorder.error.message}</Alert>}
     </section>
   );
 }
