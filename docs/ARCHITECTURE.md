@@ -59,23 +59,23 @@ Each module exposes a **service** (business logic, transaction scope) and
 keeps SQL in a **repository**. Route handlers only parse input, call a
 service and shape the response.
 
-| Module          | Responsibility                                             |
-| --------------- | ---------------------------------------------------------- |
-| `auth`          | token verification, profile bootstrap, roles/permissions   |
-| `catalog`       | perfumes, categories, images, variants (public + admin)    |
-| `pricing`       | effective price, discount and coupon calculation           |
-| `cart`          | server-side cart, guest-cart merge                         |
-| `checkout`      | totals, delivery rules, idempotent order placement         |
-| `orders`        | status machine, history, cancellation, customer views      |
-| `inventory`     | items, suppliers, purchases, ledger, adjustments           |
-| `formulas`      | formula versions, scaling, validation, capacity            |
-| `reservations`  | material requirement planning, reserve/release             |
-| `production`    | batches, start (issue), QC, completion reconciliation      |
-| `payments`      | COD, bank transfer verification, provider boundary         |
-| `analytics`     | revenue, costs, profit estimates, CSV export               |
-| `notifications` | email, WhatsApp link generation, provider boundary         |
-| `settings`      | business settings, delivery rules, banners, testimonials   |
-| `audit`         | admin activity log                                         |
+| Module          | Responsibility                                           |
+| --------------- | -------------------------------------------------------- |
+| `auth`          | token verification, profile bootstrap, roles/permissions |
+| `catalog`       | perfumes, categories, images, variants (public + admin)  |
+| `pricing`       | effective price, discount and coupon calculation         |
+| `cart`          | server-side cart, guest-cart merge                       |
+| `checkout`      | totals, delivery rules, idempotent order placement       |
+| `orders`        | status machine, history, cancellation, customer views    |
+| `inventory`     | items, suppliers, purchases, ledger, adjustments         |
+| `formulas`      | formula versions, scaling, validation, capacity          |
+| `reservations`  | material requirement planning, reserve/release           |
+| `production`    | batches, start (issue), QC, completion reconciliation    |
+| `payments`      | COD, bank transfer verification, provider boundary       |
+| `analytics`     | revenue, costs, profit estimates, CSV export             |
+| `notifications` | email, WhatsApp link generation, provider boundary       |
+| `settings`      | business settings, delivery rules, banners, testimonials |
+| `audit`         | admin activity log                                       |
 
 Dependency direction: routes → services → repositories → database.
 Services may call other services (e.g. `orders.confirm` calls
@@ -118,8 +118,8 @@ Successful responses: `{ data }` or `{ data, meta: { page, pageSize, total } }`.
 
 ## Environments
 
-| Env         | Web                  | API             | DB                       |
-| ----------- | -------------------- | --------------- | ------------------------ |
-| development | Vite dev server      | `tsx watch`     | Docker Postgres :5433    |
-| test        | Vitest / Playwright  | in-process app  | Docker Postgres (test db)|
-| production  | Cloudflare Pages     | Render/Railway  | Supabase Postgres        |
+| Env         | Web                 | API            | DB                        |
+| ----------- | ------------------- | -------------- | ------------------------- |
+| development | Vite dev server     | `tsx watch`    | Docker Postgres :5433     |
+| test        | Vitest / Playwright | in-process app | Docker Postgres (test db) |
+| production  | Cloudflare Pages    | Render/Railway | Supabase Postgres         |

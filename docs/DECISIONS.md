@@ -5,11 +5,11 @@ its status. **Assumption** entries were made without client confirmation
 and must be confirmed with the business owner; they are designed to be
 easy to change.
 
-| Status      | Meaning                                              |
-| ----------- | ---------------------------------------------------- |
-| Accepted    | Decided and implemented / to be implemented          |
-| Assumption  | Reasonable default pending client confirmation       |
-| Superseded  | Replaced by a later decision (link kept for history) |
+| Status     | Meaning                                              |
+| ---------- | ---------------------------------------------------- |
+| Accepted   | Decided and implemented / to be implemented          |
+| Assumption | Reasonable default pending client confirmation       |
+| Superseded | Replaced by a later decision (link kept for history) |
 
 ---
 
@@ -134,7 +134,7 @@ easy to change.
 
 - **Status:** Accepted
 - Order status: `pending → confirmed → in_production → quality_check →
-  packaging → ready_for_dispatch → shipped → delivered`, and `cancelled`.
+packaging → ready_for_dispatch → shipped → delivered`, and `cancelled`.
   "Materials reserved" is implied by `confirmed` (confirmation and
   reservation happen atomically).
 - Payment status: `unpaid`, `pending_verification`, `paid`, `refunded`,

@@ -2,14 +2,14 @@
 
 ## Targets
 
-| Component        | Platform                       |
-| ---------------- | ------------------------------ |
-| Web (storefront + admin) | Cloudflare Pages       |
-| API              | Render or Railway (Node 24)    |
-| Database         | Supabase PostgreSQL            |
-| Auth             | Supabase Auth (email + Google) |
-| Images           | Supabase Storage bucket `product-images` (public read) |
-| CI               | GitHub Actions                 |
+| Component                | Platform                                               |
+| ------------------------ | ------------------------------------------------------ |
+| Web (storefront + admin) | Cloudflare Pages                                       |
+| API                      | Render or Railway (Node 24)                            |
+| Database                 | Supabase PostgreSQL                                    |
+| Auth                     | Supabase Auth (email + Google)                         |
+| Images                   | Supabase Storage bucket `product-images` (public read) |
+| CI                       | GitHub Actions                                         |
 
 Cloudflare Pages does **not** host the Express API; deploy it separately.
 

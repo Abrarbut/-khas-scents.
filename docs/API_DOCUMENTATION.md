@@ -18,16 +18,16 @@ Money and quantities are strings (e.g. `"1250.00"`).
 
 ## Error codes
 
-| HTTP | code                  | Meaning                                  |
-| ---- | --------------------- | ---------------------------------------- |
-| 400  | `VALIDATION_ERROR`    | input failed validation                  |
-| 401  | `UNAUTHENTICATED`     | missing/invalid token                    |
-| 403  | `FORBIDDEN`           | authenticated but lacks permission       |
-| 404  | `NOT_FOUND`           | resource does not exist (or is hidden)   |
-| 409  | `CONFLICT`            | version mismatch, invalid state transition, duplicate |
-| 422  | `INSUFFICIENT_STOCK`  | materials unavailable (details per item) |
-| 429  | `RATE_LIMITED`        | slow down; see `Retry-After`             |
-| 500  | `INTERNAL_ERROR`      | unexpected; quote `requestId`            |
+| HTTP | code                 | Meaning                                               |
+| ---- | -------------------- | ----------------------------------------------------- |
+| 400  | `VALIDATION_ERROR`   | input failed validation                               |
+| 401  | `UNAUTHENTICATED`    | missing/invalid token                                 |
+| 403  | `FORBIDDEN`          | authenticated but lacks permission                    |
+| 404  | `NOT_FOUND`          | resource does not exist (or is hidden)                |
+| 409  | `CONFLICT`           | version mismatch, invalid state transition, duplicate |
+| 422  | `INSUFFICIENT_STOCK` | materials unavailable (details per item)              |
+| 429  | `RATE_LIMITED`       | slow down; see `Retry-After`                          |
+| 500  | `INTERNAL_ERROR`     | unexpected; quote `requestId`                         |
 
 ## Endpoints
 
