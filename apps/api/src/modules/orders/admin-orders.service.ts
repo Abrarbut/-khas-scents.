@@ -19,6 +19,8 @@ import {
   profiles,
 } from '../../database/schema/index.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors.js';
+import { toCsv, type CsvCell } from '../../lib/csv.js';
+import { money } from '../../lib/decimal.js';
 import { offsetFor } from '../../lib/http.js';
 import { audit } from '../audit/audit.service.js';
 import {
@@ -35,7 +37,7 @@ import { ORDER_TRANSITIONS } from './order-status.js';
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-export async function listOrders(q: AdminOrderQuery) {
+function orderFilters(q: Omit<AdminOrderQuery, 'page' | 'pageSize' | 'sort'>) {
   const conds: (SQL | undefined)[] = [];
   if (q.status) conds.push(eq(orders.status, q.status));
   if (q.paymentStatus) conds.push(eq(orders.paymentStatus, q.paymentStatus));
@@ -56,7 +58,11 @@ export async function listOrders(q: AdminOrderQuery) {
       ),
     );
   }
-  const where = and(...conds);
+  return and(...conds);
+}
+
+export async function listOrders(q: AdminOrderQuery) {
+  const where = orderFilters(q);
   const order =
     q.sort === 'oldest'
       ? asc(orders.createdAt)
@@ -92,6 +98,67 @@ export async function listOrders(q: AdminOrderQuery) {
       .where(where),
   ]);
   return { data: rows, total: totalRow?.total ?? 0 };
+}
+
+export const EXPORT_LIMIT = 10_000;
+
+/** All orders matching the filters (newest first, capped) as CSV rows. */
+export async function exportOrders(q: AdminOrderQuery, showFinance: boolean) {
+  const rows = await db()
+    .select({
+      order: orders,
+      email: profiles.email,
+      items: sql<string>`(select string_agg(perfume_name || ' ' || volume_ml::text || 'ml x' || quantity, '; ' order by created_at) from order_items where order_id = ${orders.id})`,
+      cost: sql<
+        string | null
+      >`(select sum(c.actual_qty * c.unit_cost) from production_consumptions c join production_batches b on b.id = c.batch_id where b.order_id = ${orders.id} and b.status = 'completed')`,
+    })
+    .from(orders)
+    .innerJoin(profiles, eq(profiles.id, orders.userId))
+    .where(orderFilters(q))
+    .orderBy(desc(orders.createdAt), desc(orders.id))
+    .limit(EXPORT_LIMIT);
+  const header = [
+    'Order number',
+    'Placed at',
+    'Status',
+    'Customer',
+    'Phone',
+    'Email',
+    'City',
+    'Items',
+    'Payment method',
+    'Payment status',
+    'Subtotal',
+    'Discount',
+    'Delivery',
+    'Total',
+    'Coupon',
+    'Courier',
+    'Tracking',
+    ...(showFinance ? ['Material cost'] : []),
+  ];
+  const data: CsvCell[][] = rows.map(({ order: o, email, items, cost }) => [
+    o.orderNumber,
+    o.createdAt,
+    o.status,
+    o.shipName,
+    o.shipPhone,
+    email,
+    o.shipCity,
+    items,
+    o.paymentMethod,
+    o.paymentStatus,
+    o.subtotal,
+    o.discountTotal,
+    o.deliveryCharge,
+    o.grandTotal,
+    o.couponCode,
+    o.courierName,
+    o.trackingNumber,
+    ...(showFinance ? [cost == null ? null : money(cost)] : []),
+  ]);
+  return { csv: toCsv(header, data), truncated: rows.length === EXPORT_LIMIT };
 }
 
 export async function getAdminOrder(ex: Executor, id: string) {
