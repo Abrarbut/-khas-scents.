@@ -2,9 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiClientError, setTokenGetter } from './api';
 
 const mockFetch = (status: number, body: unknown) =>
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }),
-  );
+  vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -35,7 +40,12 @@ describe('api client', () => {
     mockFetch(409, { error: { code: 'CONFLICT', message: 'Version mismatch', requestId: 'r1' } });
     const err = await api.post('/x', {}).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiClientError);
-    expect(err).toMatchObject({ status: 409, code: 'CONFLICT', message: 'Version mismatch', requestId: 'r1' });
+    expect(err).toMatchObject({
+      status: 409,
+      code: 'CONFLICT',
+      message: 'Version mismatch',
+      requestId: 'r1',
+    });
   });
 
   it('maps network failures to NETWORK_ERROR', async () => {

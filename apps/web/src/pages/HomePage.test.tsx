@@ -10,7 +10,10 @@ describe('storefront routing', () => {
   it('renders the homepage hero without login', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/signature scent/i);
-    expect(screen.getByRole('link', { name: /explore the collection/i })).toHaveAttribute('href', '/shop');
+    expect(screen.getByRole('link', { name: /explore the collection/i })).toHaveAttribute(
+      'href',
+      '/shop',
+    );
   });
 
   it('renders a not-found page for unknown paths', () => {

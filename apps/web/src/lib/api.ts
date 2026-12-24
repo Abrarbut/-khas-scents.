@@ -54,7 +54,11 @@ async function send(path: string, opts: RequestOptions = {}) {
     });
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
-    throw new ApiClientError(0, 'NETWORK_ERROR', 'Unable to reach the server. Check your connection.');
+    throw new ApiClientError(
+      0,
+      'NETWORK_ERROR',
+      'Unable to reach the server. Check your connection.',
+    );
   }
 
   const json = res.status === 204 ? null : await res.json().catch(() => null);
@@ -79,13 +83,25 @@ export const api = {
     const json = await send(path, opts);
     return { data: (json?.data ?? []) as T[], meta: json?.meta as PageMeta };
   },
-  async post<T>(path: string, body?: unknown, opts?: Omit<RequestOptions, 'method' | 'body'>): Promise<T> {
+  async post<T>(
+    path: string,
+    body?: unknown,
+    opts?: Omit<RequestOptions, 'method' | 'body'>,
+  ): Promise<T> {
     return (await send(path, { ...opts, method: 'POST', body }))?.data as T;
   },
-  async patch<T>(path: string, body?: unknown, opts?: Omit<RequestOptions, 'method' | 'body'>): Promise<T> {
+  async patch<T>(
+    path: string,
+    body?: unknown,
+    opts?: Omit<RequestOptions, 'method' | 'body'>,
+  ): Promise<T> {
     return (await send(path, { ...opts, method: 'PATCH', body }))?.data as T;
   },
-  async put<T>(path: string, body?: unknown, opts?: Omit<RequestOptions, 'method' | 'body'>): Promise<T> {
+  async put<T>(
+    path: string,
+    body?: unknown,
+    opts?: Omit<RequestOptions, 'method' | 'body'>,
+  ): Promise<T> {
     return (await send(path, { ...opts, method: 'PUT', body }))?.data as T;
   },
   async delete<T = void>(path: string, opts?: Omit<RequestOptions, 'method' | 'body'>): Promise<T> {
