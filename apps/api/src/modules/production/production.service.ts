@@ -394,6 +394,94 @@ export async function recordQualityCheck(
   });
 }
 
+export interface CloseCancelledInput {
+  /** Materials that can be reused; everything else issued is recorded as wastage. */
+  returns: { itemId: string; quantity: string }[];
+  notes?: string | null;
+}
+
+/**
+ * Closes a batch whose order was cancelled after production started:
+ * reusable materials go back to stock (return_to_stock), the remainder is
+ * recorded as wastage. Can be done once per batch.
+ */
+export async function closeCancelledBatch(
+  req: Request,
+  batchId: string,
+  input: CloseCancelledInput,
+) {
+  return db().transaction(async (tx) => {
+    const b = await lockBatch(tx, batchId);
+    if (b.status !== 'cancelled')
+      throw new ConflictError('Only cancelled batches can be closed this way');
+    if (b.completedAt) throw new ConflictError('This batch has already been closed');
+    const consumptions = await tx
+      .select()
+      .from(productionConsumptions)
+      .where(eq(productionConsumptions.batchId, batchId));
+    const byItem = new Map(consumptions.map((c) => [c.itemId, c]));
+    const returned = new Map<string, ReturnType<typeof dec>>();
+    for (const r of input.returns) {
+      const c = byItem.get(r.itemId);
+      if (!c) throw new ValidationError('Material is not part of this batch', { itemId: r.itemId });
+      returned.set(r.itemId, (returned.get(r.itemId) ?? dec(0)).plus(r.quantity));
+    }
+
+    const movements: Movement[] = [];
+    const wastage: (typeof productionWastage.$inferInsert)[] = [];
+    for (const c of consumptions) {
+      const taken = dec(c.actualQty ?? c.issuedQty);
+      const back = returned.get(c.itemId) ?? dec(0);
+      if (back.gt(taken)) {
+        throw new ValidationError('Cannot return more than was taken from stock', {
+          itemId: c.itemId,
+        });
+      }
+      if (back.gt(0)) {
+        movements.push({
+          itemId: c.itemId,
+          type: 'return_to_stock',
+          physicalChange: qty(back),
+          orderId: b.orderId,
+          batchId,
+          actorId: req.user!.id,
+          reason: `Returned from cancelled batch ${b.batchNumber}`,
+          idempotencyKey: `batch:${batchId}:cancel-return:${c.itemId}`,
+        });
+      }
+      const lost = taken.minus(back);
+      if (lost.gt(0)) {
+        wastage.push({
+          batchId,
+          itemId: c.itemId,
+          quantity: qty(lost),
+          reason: 'Order cancelled during production',
+          recordedBy: req.user!.id,
+        });
+      }
+      await tx
+        .update(productionConsumptions)
+        .set({ actualQty: qty(lost) })
+        .where(eq(productionConsumptions.id, c.id));
+    }
+    await applyMovements(tx, movements);
+    if (wastage.length) await tx.insert(productionWastage).values(wastage);
+    const [after] = await tx
+      .update(productionBatches)
+      .set({ completedAt: new Date(), completedBy: req.user!.id, notes: input.notes ?? b.notes })
+      .where(eq(productionBatches.id, batchId))
+      .returning();
+    await audit(tx, req, {
+      action: 'batch.close_cancelled',
+      entityType: 'production_batch',
+      entityId: batchId,
+      before: b,
+      after: { batch: after, input },
+    });
+    return after!;
+  });
+}
+
 /** Statuses of an order's live batches (used to guard order transitions). */
 export async function batchStatuses(ex: Executor, orderId: string) {
   const rows = await ex
