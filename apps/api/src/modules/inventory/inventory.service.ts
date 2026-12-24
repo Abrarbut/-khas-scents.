@@ -19,6 +19,7 @@ import {
   suppliers,
 } from '../../database/schema/index.js';
 import { dec, money, qty, sum } from '../../lib/decimal.js';
+import { endOfBusinessDay, startOfBusinessDay } from '../../lib/business-day.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors.js';
 import { offsetFor } from '../../lib/http.js';
 import { assertUpdated } from '../../lib/optimistic.js';
@@ -333,14 +334,8 @@ export async function listTransactions(q: TransactionQuery, opts: { showCost: bo
   if (q.type) conds.push(eq(inventoryTransactions.type, q.type));
   if (q.orderId) conds.push(eq(inventoryTransactions.orderId, q.orderId));
   if (q.batchId) conds.push(eq(inventoryTransactions.batchId, q.batchId));
-  if (q.from) conds.push(gte(inventoryTransactions.createdAt, new Date(`${q.from}T00:00:00Z`)));
-  if (q.to)
-    conds.push(
-      lt(
-        inventoryTransactions.createdAt,
-        new Date(new Date(`${q.to}T00:00:00Z`).getTime() + 86_400_000),
-      ),
-    );
+  if (q.from) conds.push(gte(inventoryTransactions.createdAt, startOfBusinessDay(q.from)));
+  if (q.to) conds.push(lt(inventoryTransactions.createdAt, endOfBusinessDay(q.to)));
   const where = and(...conds);
   const [rows, [totalRow]] = await Promise.all([
     db()
