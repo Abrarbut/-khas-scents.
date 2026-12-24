@@ -13,6 +13,14 @@ import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { SignInPage } from '@/features/auth/pages/SignInPage';
 import { SignUpPage } from '@/features/auth/pages/SignUpPage';
+import { AdminLayout } from '@/features/admin/AdminLayout';
+import { DashboardPage } from '@/features/admin/dashboard/DashboardPage';
+import { InventoryPage } from '@/features/admin/inventory/InventoryPage';
+import { LedgerPage } from '@/features/admin/inventory/LedgerPage';
+import { AdminOrderDetailPage } from '@/features/admin/orders/AdminOrderDetailPage';
+import { AdminOrdersPage } from '@/features/admin/orders/AdminOrdersPage';
+import { BatchDetailPage } from '@/features/admin/production/BatchDetailPage';
+import { BatchesPage } from '@/features/admin/production/BatchesPage';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
@@ -62,6 +70,19 @@ export const routes: RouteObject[] = [
         ),
       },
       { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    path: 'admin',
+    element: <AdminLayout />,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: 'orders', element: <AdminOrdersPage /> },
+      { path: 'orders/:id', element: <AdminOrderDetailPage /> },
+      { path: 'production', element: <BatchesPage /> },
+      { path: 'production/:id', element: <BatchDetailPage /> },
+      { path: 'inventory', element: <InventoryPage /> },
+      { path: 'inventory/ledger', element: <LedgerPage /> },
     ],
   },
 ];
