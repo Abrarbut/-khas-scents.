@@ -51,7 +51,7 @@ async function placeOrder(quantity: number, who: User = customer) {
     .set('Idempotency-Key', `t-${randomUUID()}`)
     .send({ paymentMethod: 'bank_transfer', address });
   expect(res.status).toBe(201);
-  return res.body.data as { id: string };
+  return res.body.data as { id: string; orderNumber: string };
 }
 
 const move = (orderId: string, to: string, extra: object = {}, who: User = admin) =>
