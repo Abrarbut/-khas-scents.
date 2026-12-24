@@ -1,3 +1,5 @@
+import { adminUrl, enqueueAdminEmail } from '../notifications/notifications.service.js';
+import type { LowStockPayload } from '../notifications/templates.js';
 import { asc, eq, inArray } from 'drizzle-orm';
 import type { InventoryTxnType } from '@khas/shared';
 import type { Executor } from '../../database/client.js';
@@ -136,6 +138,7 @@ export async function applyMovements(ex: Executor, movements: Movement[]) {
   if (shortfalls.size) throw new InsufficientStockError([...shortfalls.values()]);
 
   await ex.insert(inventoryTransactions).values(rows);
+  const crossedLow: LowStockPayload['items'] = [];
   for (const [id, s] of state) {
     const before = items.get(id)!;
     if (s.physical.eq(before.physicalQty) && s.reserved.eq(before.reservedQty)) continue;
@@ -143,6 +146,30 @@ export async function applyMovements(ex: Executor, movements: Movement[]) {
       .update(inventoryItems)
       .set({ physicalQty: qty(s.physical), reservedQty: qty(s.reserved) })
       .where(eq(inventoryItems.id, id));
+    // Alert once, when available stock drops to or below the threshold.
+    const threshold = dec(before.minStockThreshold);
+    const availBefore = dec(before.physicalQty).minus(before.reservedQty);
+    const availAfter = s.physical.minus(s.reserved);
+    if (
+      before.isActive &&
+      threshold.gt(0) &&
+      availBefore.gt(threshold) &&
+      availAfter.lte(threshold)
+    ) {
+      crossedLow.push({
+        name: before.name,
+        sku: before.sku,
+        unit: before.unit,
+        available: qty(availAfter),
+        threshold: qty(threshold),
+      });
+    }
+  }
+  if (crossedLow.length) {
+    await enqueueAdminEmail(ex, 'low_stock', {
+      items: crossedLow,
+      inventoryUrl: adminUrl('/inventory?lowStock=true'),
+    });
   }
   return { applied: rows.length, skipped: movements.length - pending.length };
 }
