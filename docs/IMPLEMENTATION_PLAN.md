@@ -47,80 +47,80 @@ state.
 
 ## Phase 3 — Customer storefront
 
-- [ ] Public catalogue API: list (filters, sort, pagination), detail, categories, search
+- [x] Public catalogue API: list (filters, sort, pagination), detail, categories, search
 - [ ] Homepage (hero, featured, new arrivals, best sellers, categories, testimonials, WhatsApp)
-- [ ] Catalogue page with filters; product detail with size selector and gallery
-- [ ] Floating WhatsApp button, product inquiry link
+- [x] Catalogue page with filters; product detail with size selector and gallery
+- [x] Floating WhatsApp button, product inquiry link
 - **Acceptance:** only active, non-archived products/variants returned;
   DB-side pagination verified by tests.
 
 ## Phase 4 — Product, category and variant management
 
-- [ ] Admin CRUD perfumes (archive/restore, flags, optimistic locking)
-- [ ] Admin CRUD categories, size presets
-- [ ] Variants: custom ml sizes, price/discount, order limits
-- [ ] Image upload to Supabase Storage (type/size validation)
+- [x] Admin CRUD perfumes (archive/restore, flags, optimistic locking)
+- [x] Admin CRUD categories, size presets
+- [x] Variants: custom ml sizes, price/discount, order limits
+- [x] Image upload to Supabase Storage (type/size validation) — needs bucket + service key to run
 - [ ] Admin UI screens
 - **Acceptance:** custom 40 ml variant can be created and bought;
   archiving keeps order history intact.
 
 ## Phase 5 — Cart and checkout
 
-- [ ] Guest cart (Zustand + localStorage), server cart API, merge on login
-- [ ] Pricing service (discounts, coupons), delivery rules
-- [ ] Idempotent `POST /orders` with snapshots; phone required
-- [ ] COD + bank transfer (reference / proof), COD pending limit
-- [ ] Checkout UI and confirmation page
+- [x] Guest cart (Zustand + localStorage), server cart API; browser cart is mirrored to the server at checkout (`PUT /cart`) instead of merging on login
+- [x] Pricing service (discounts, coupons), delivery rules (+ admin CRUD)
+- [x] Idempotent `POST /orders` with snapshots; phone required
+- [x] COD + bank transfer (reference / proof), COD pending limit
+- [x] Checkout UI and confirmation page
 - **Acceptance:** browser-sent prices ignored; retry with same key returns
   same order; historical totals unaffected by price change.
 
 ## Phase 6 — Order management
 
-- [ ] Status machine + history; customer-visible timeline
-- [ ] Admin order list/detail/filters; courier/tracking; invoice (printable)
-- [ ] Customer order history, detail, cancel (pending only), reorder
+- [x] Status machine + history; customer-visible timeline
+- [x] Admin order list/detail/filters; courier/tracking (API) — [ ] printable invoice, [ ] admin UI
+- [x] Customer order history, detail, cancel (pending only) — [ ] reorder
 - **Acceptance:** invalid transitions rejected (tests for every edge).
 
 ## Phase 7 — Chemical and raw-material inventory
 
-- [ ] Inventory items, suppliers, purchases (weighted average cost)
-- [ ] Ledger service `applyMovement`, manual adjustments with reason
-- [ ] Low-stock alerts; transaction history UI
+- [x] Inventory items, suppliers, purchases (weighted average cost)
+- [x] Ledger service `applyMovements`, manual adjustments with reason
+- [x] Low-stock filter + dashboard list (API) — [ ] transaction history UI
 - **Acceptance:** ledger is append-only; negative stock impossible
   (DB + service tests).
 
 ## Phase 8 — Formula engine and versioning
 
-- [ ] Formula CRUD with versions, duplicate, activate/deactivate
-- [ ] Scaling engine (per-bottle and per-batch) with unit validation
-- [ ] Packaging BOM per variant
-- [ ] Capacity estimate
+- [x] Formula CRUD with versions, duplicate, activate/archive (draft-only edits)
+- [x] Scaling engine (per-bottle and per-batch) with unit validation
+- [x] Packaging BOM per variant
+- [x] Capacity estimate (with limiting material)
 - **Acceptance:** spec tests A, B, E pass.
 
 ## Phase 9 — Reservations and production consumption
 
-- [ ] Confirm order → reserve atomically (pinned formula)
-- [ ] Cancel before production → release
-- [ ] Start production → issue + release reservation, idempotent
+- [x] Confirm order → reserve atomically (pinned formula)
+- [x] Cancel before production → release
+- [x] Start production → issue + release reservation, idempotent
 - **Acceptance:** spec tests C, D, F, G pass.
 
 ## Phase 10 — Production management
 
-- [ ] Batches per order item, QC records, packaging status
-- [ ] Completion with actual usage, wastage, returns reconciliation
-- [ ] Post-start cancellation reconciliation workflow
+- [x] Batches per order item, QC records (pass/fail rework loop)
+- [x] Completion with actual usage, wastage, returns reconciliation
+- [ ] Post-start cancellation reconciliation workflow (today: open batches are cancelled; leftovers are returned with a manual adjustment)
 - **Acceptance:** spec test H passes.
 
 ## Phase 11 — Sales and financial analytics
 
-- [ ] Dashboard metrics, charts (Recharts), date filters
-- [ ] Cost of goods from issue snapshots; expenses; estimated gross profit
+- [x] Dashboard metrics API with date filters — [ ] charts UI
+- [x] Cost of goods from issue snapshots; estimated gross profit — [ ] expenses
 - [ ] CSV export
 - **Acceptance:** figures match seeded fixtures; revenue ≠ profit labels.
 
 ## Phase 12 — Notifications and integrations
 
-- [ ] Email provider abstraction (order confirmation, status, admin alert)
+- [x] Email provider abstraction + transactional outbox (order confirmation, status, admin alert)
 - [ ] WhatsApp click-to-chat; Business API boundary (disabled)
 - [ ] Payment provider boundary + webhook signature verification skeleton
 - **Acceptance:** notifications recorded; failures do not break orders.
