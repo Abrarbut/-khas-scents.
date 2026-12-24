@@ -166,9 +166,19 @@ export async function removeItem(userId: string, itemId: string) {
  * Merges a guest cart (spec §4.6): quantities are summed, clamped to the
  * variant's limits, and unavailable/unknown variants are skipped silently.
  */
-export async function mergeItems(userId: string, items: CartItemInput[]) {
+/**
+ * Merges items into the server cart, clamping to each size's limits and
+ * skipping unavailable sizes. With `replace`, the server cart becomes
+ * exactly the given items (used to mirror the browser cart at checkout).
+ */
+export async function mergeItems(
+  userId: string,
+  items: CartItemInput[],
+  opts: { replace?: boolean } = {},
+) {
   await db().transaction(async (tx) => {
     const cartId = await ensureCart(tx, userId);
+    if (opts.replace) await tx.delete(cartItems).where(eq(cartItems.cartId, cartId));
     const byVariant = new Map<string, number>();
     for (const i of items)
       byVariant.set(i.variantId, (byVariant.get(i.variantId) ?? 0) + i.quantity);
