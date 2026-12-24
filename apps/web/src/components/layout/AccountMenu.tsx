@@ -18,6 +18,9 @@ export function AccountMenu() {
           Admin
         </Link>
       )}
+      <Link to="/account/orders" className="hover:text-gold-600">
+        Orders
+      </Link>
       <Link to="/account" className="flex items-center gap-1 hover:text-gold-600">
         <User aria-hidden className="size-4" />
         <span className="max-w-32 truncate">{me?.fullName ?? 'Account'}</span>
