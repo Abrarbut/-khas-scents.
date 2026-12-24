@@ -2,7 +2,7 @@ import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes } fro
 import { cn } from '@/lib/cn';
 
 const base =
-  'w-full border border-beige-400 bg-cream-50 px-3 py-2 text-sm text-charcoal-900 placeholder:text-charcoal-700/50 focus:border-gold-600 focus:outline-none aria-[invalid=true]:border-red-600 disabled:opacity-60';
+  'w-full border border-beige-400 bg-cream-50 px-3 py-2 text-sm text-charcoal-900 placeholder:text-charcoal-700/75 focus:border-gold-600 focus:outline-none aria-[invalid=true]:border-red-600 disabled:opacity-60';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
