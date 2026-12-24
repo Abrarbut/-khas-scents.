@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router';
 import { cn } from '@/lib/cn';
+import { AccountMenu } from './AccountMenu';
 
 const nav = [
   { to: '/shop', label: 'Shop' },
@@ -30,6 +31,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
+        <AccountMenu />
       </div>
     </header>
   );
