@@ -131,7 +131,7 @@ state.
 - [ ] Rate limit tuning, Redis store option, trusted proxy
 - [x] Dependency audit (prod: clean; dev: 1 moderate esbuild via drizzle-kit, dev-server only), CORS exposed-headers fix — [ ] upload validation review
 - [ ] Accessibility pass (keyboard, focus, contrast, labels)
-- [ ] Query/index review
+- [x] Query/index review (migration 0004: wastage/QC by batch, batches by status+completed_at; others already covered)
 - [ ] Split vendor chunks (main bundle ≈ 250 kB gzip; admin is already lazy-loaded)
 
 ## Phase 14 — Full testing and deployment
