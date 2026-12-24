@@ -322,6 +322,32 @@ describe('customer orders', () => {
     expect((await request(app).get('/api/v1/orders').set(other.auth)).body.meta.total).toBe(0);
   });
 
+  it('offers past items at current prices for ordering again', async () => {
+    await addToCart(customer, v50, 2);
+    await addToCart(customer, v30, 1);
+    const order = (await checkout(customer)).body.data;
+    await db()
+      .update(perfumeVariants)
+      .set({ discountPrice: null })
+      .where(eq(perfumeVariants.id, v50));
+    await db().update(perfumeVariants).set({ isActive: false }).where(eq(perfumeVariants.id, v30));
+    const res = await request(app).get(`/api/v1/orders/${order.id}/reorder`).set(customer.auth);
+    const byVariant = Object.fromEntries(
+      res.body.data.map((l: { variantId: string }) => [l.variantId, l]),
+    );
+    expect(byVariant[v50]).toMatchObject({
+      unitPrice: '1500.00',
+      quantity: 2,
+      available: true,
+      perfumeSlug: expect.any(String),
+    });
+    expect(byVariant[v30]).toMatchObject({ available: false });
+    const other = await createUser();
+    expect(
+      (await request(app).get(`/api/v1/orders/${order.id}/reorder`).set(other.auth)).status,
+    ).toBe(404);
+  });
+
   it('lets customers cancel pending orders only', async () => {
     await addToCart(customer, v30, 1);
     const order = (await checkout(customer)).body.data;
