@@ -3,6 +3,8 @@ import { FlaskConical, PackageCheck, Sparkles } from 'lucide-react';
 import { usePerfumes, useCategories } from '@/features/catalog/api';
 import { ProductGrid, ProductGridSkeleton } from '@/features/catalog/ProductGrid';
 import type { CatalogFilters } from '@/features/catalog/api';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 import { usePublicSettings } from '@/features/settings/useSettings';
 import { whatsappLink } from '@/lib/whatsapp';
 
@@ -99,6 +101,45 @@ function Promises() {
   );
 }
 
+interface Testimonial {
+  id: string;
+  authorName: string;
+  quote: string;
+  rating: number | null;
+}
+
+function Testimonials() {
+  const { data } = useQuery({
+    queryKey: ['testimonials'],
+    queryFn: () => api.get<Testimonial[]>('/testimonials'),
+    staleTime: 5 * 60_000,
+  });
+  if (!data?.length) return null;
+  return (
+    <section aria-labelledby="testimonials-heading" className="mx-auto max-w-6xl px-4 py-16">
+      <h2 id="testimonials-heading" className="mb-8 text-center text-3xl md:text-4xl">
+        What our customers say
+      </h2>
+      <ul className="grid gap-6 md:grid-cols-3">
+        {data.slice(0, 6).map((t) => (
+          <li key={t.id}>
+            <figure className="h-full border border-beige-300 bg-white p-6">
+              {t.rating && (
+                <p className="mb-3 text-gold-600" aria-label={`${t.rating} out of 5 stars`}>
+                  {'★'.repeat(t.rating)}
+                  <span className="text-beige-300">{'★'.repeat(5 - t.rating)}</span>
+                </p>
+              )}
+              <blockquote className="font-display text-lg leading-relaxed">“{t.quote}”</blockquote>
+              <figcaption className="mt-4 text-sm text-charcoal-700">— {t.authorName}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function WhatsAppBand() {
   const { data } = usePublicSettings();
   const href = whatsappLink(
@@ -130,8 +171,8 @@ function WhatsAppBand() {
 }
 
 /**
- * Homepage. Testimonials (spec §6) are intentionally not shown until the
- * owner supplies real customer reviews — we never invent them.
+ * Homepage. Every section hides itself when it has nothing real to show;
+ * testimonials come only from reviews staff enter (never invented).
  */
 export function HomePage() {
   return (
@@ -156,6 +197,7 @@ export function HomePage() {
       <Shelf title="New arrivals" filters={{ newArrival: true }} viewAll="/shop?newArrival=true" />
       <Categories />
       <Shelf title="Best sellers" filters={{ sort: 'popular' }} viewAll="/shop?sort=popular" />
+      <Testimonials />
       <WhatsAppBand />
     </>
   );
