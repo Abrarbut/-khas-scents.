@@ -68,8 +68,7 @@ None mid-edit.
 2. Playwright E2E for the spec §19.4 flow (browsers need downloading).
 3. Deploy (API on Render/Railway, web on Cloudflare Pages, Supabase prod),
    set `TRUST_PROXY`, `CORS_ORIGINS`, `FRONTEND_URL`, run migrations.
-4. Nice to have: vendor chunk splitting (main bundle ≈ 241 kB gzip),
-   sales charts, per-perfume/category analytics filters, Redis rate-limit
+4. Nice to have: sales charts, per-perfume/category analytics filters, Redis rate-limit
    store if scaled out.
 
 ## Pending Tasks
@@ -154,8 +153,10 @@ None.
 
 ## Build Status
 
-`pnpm build` passes (2026-12-25 03:45). Web main chunk 823 kB
-(241 kB gzip); admin pages are separate lazy chunks.
+`pnpm build` passes (2026-12-25 03:50). Web: app chunk 24 kB gzip plus
+vendor chunks react 99 kB, supabase 57 kB, vendor 63 kB (gzip); admin
+pages are separate lazy chunks. Built output served and checked with
+`vite preview`.
 
 ## Deployment Status
 
