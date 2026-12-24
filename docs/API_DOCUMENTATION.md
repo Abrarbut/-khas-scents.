@@ -142,6 +142,8 @@ Transition side effects (one transaction): `confirmed` reserves materials with t
 | POST           | `/admin/production-batches/:id/finish` — `{ actuals: [{ itemId, actualQty }], wastage: [{ itemId, quantity, reason? }], notes? }` | `production:write`                 |
 | POST           | `/admin/production-batches/:id/quality-check` — `{ result: pass·fail, notes? }`                                                   | `production:write`                 |
 
+`POST /admin/production-batches/:id/close-cancelled` — `{ returns: [{ itemId, quantity }], notes? }` (`production:write`): for batches of orders cancelled during production; returned quantities go back to stock, the rest is recorded as wastage. Once per batch.
+
 Unit costs (`avgUnitCost`, `unitCost`, batch `materialCost`) are only returned to users with `finance:read`. Formulas are never exposed on public routes.
 
 ### Admin — analytics
