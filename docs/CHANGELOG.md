@@ -26,8 +26,9 @@
   show their domain with a verification warning.
 - **Later the same night:** Pakistan business-day date filters (D-026)
   and dashboard period presets; low-stock admin email alerts; WCAG AA
-  contrast fixes; vendor chunk splitting; field description fix.
-- **Tests executed:** shared 39, api 187, web 71 — all passing; lint,
+  contrast fixes; vendor chunk splitting; field description fix;
+  optional material expiry dates with expired/expiring warnings.
+- **Tests executed:** shared 39, api 187, web 72 — all passing; lint,
   typecheck, format and `pnpm build` clean.
 - **Known limitations:** Supabase, Google OAuth, storage and email need
   owner credentials; no online gateway yet; Playwright E2E and deployment
