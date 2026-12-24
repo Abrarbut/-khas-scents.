@@ -37,3 +37,20 @@ export const useSubmitPaymentProof = (id: string) =>
   useOrderMutation((input: { reference: string }) =>
     api.post<CustomerOrder>(`/orders/${id}/payment-proof`, input),
   );
+
+export interface ReorderLine {
+  variantId: string;
+  perfumeSlug: string;
+  perfumeName: string;
+  variantLabel: string;
+  volumeMl: string;
+  unitPrice: string;
+  imageUrl: string | null;
+  quantity: number;
+  minOrderQty: number;
+  maxOrderQty: number | null;
+  available: boolean;
+}
+
+export const useReorder = (id: string) =>
+  useMutation({ mutationFn: () => api.get<ReorderLine[]>(`/orders/${id}/reorder`) });
