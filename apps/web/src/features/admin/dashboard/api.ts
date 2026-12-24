@@ -16,6 +16,8 @@ export interface DashboardSummary {
     discounts: string;
     averageOrderValue: string;
     completedProduction: { revenue: string; materialCost: string; grossMargin: string };
+    expenses: string;
+    estimatedOperatingProfit: string;
   } | null;
   topPerfumes: { perfumeId: string; name: string; units: number; revenue?: string }[];
   daily: { day: string; orders: number; revenue?: string }[];
