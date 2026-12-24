@@ -1,0 +1,22 @@
+# Local development database. Port 5433 avoids clashing with other local Postgres instances.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: khas_postgres
+    environment:
+      POSTGRES_USER: khas
+      POSTGRES_PASSWORD: khas
+      POSTGRES_DB: khas_dev
+    ports:
+      - '5433:5432'
+    volumes:
+      - khas_pgdata:/var/lib/postgresql/data
+      - ./scripts/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U khas -d khas_dev']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  khas_pgdata:
