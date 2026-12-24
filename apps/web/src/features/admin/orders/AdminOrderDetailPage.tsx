@@ -192,9 +192,20 @@ function PaymentPanel({ order }: { order: AdminOrder }) {
       </p>
       {payment?.providerRef && <p>Reference: {payment.providerRef}</p>}
       {payment?.proofUrl && (
-        <a href={payment.proofUrl} target="_blank" rel="noreferrer" className="underline">
-          View payment proof
-        </a>
+        <p>
+          <a
+            href={payment.proofUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="underline"
+          >
+            View payment proof
+          </a>{' '}
+          <span className="text-xs text-charcoal-700">
+            ({new URL(payment.proofUrl).hostname} · link sent by the customer, verify against your
+            bank statement)
+          </span>
+        </p>
       )}
       {can('finance:write') && (
         <div className="flex flex-wrap gap-2">
