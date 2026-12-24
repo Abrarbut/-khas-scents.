@@ -1,10 +1,12 @@
 import { ORDER_STATUS_LABELS, ORDER_STATUSES } from '@khas/shared';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { Input } from '@/components/ui/Input';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
 import { formatMoney } from '@/lib/format';
 import { AdminPageHeader } from '../AdminLayout';
 import { useDashboard } from './api';
+import { localDay, localDaysAgo } from '@/lib/dates';
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
@@ -16,8 +18,57 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
   );
 }
 
+function PeriodPicker({
+  from,
+  to,
+  onChange,
+}: {
+  from: string;
+  to: string;
+  onChange: (from: string, to: string) => void;
+}) {
+  const today = localDay();
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      {[7, 30, 90].map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-pressed={from === localDaysAgo(n - 1) && to === today}
+          onClick={() => onChange(localDaysAgo(n - 1), today)}
+          className="border border-beige-400 px-2 py-1 aria-pressed:border-charcoal-900 aria-pressed:bg-charcoal-900 aria-pressed:text-cream-50"
+        >
+          {n} days
+        </button>
+      ))}
+      <Input
+        type="date"
+        aria-label="From"
+        value={from}
+        max={to}
+        onChange={(e) => e.target.value && onChange(e.target.value, to)}
+        className="w-auto"
+      />
+      <span aria-hidden>–</span>
+      <Input
+        type="date"
+        aria-label="To"
+        value={to}
+        min={from}
+        max={today}
+        onChange={(e) => e.target.value && onChange(from, e.target.value)}
+        className="w-auto"
+      />
+    </div>
+  );
+}
+
 export function DashboardPage() {
-  const { data, isLoading, isError } = useDashboard();
+  const [params, setParams] = useSearchParams();
+  const { data, isLoading, isError } = useDashboard(
+    params.get('from') ?? undefined,
+    params.get('to') ?? undefined,
+  );
   if (isLoading) return <Spinner label="Loading dashboard" />;
   if (isError || !data) return <Alert tone="error">Could not load the dashboard.</Alert>;
   const maxDaily = Math.max(1, ...data.daily.map((d) => d.orders));
@@ -25,9 +76,11 @@ export function DashboardPage() {
   return (
     <div className="space-y-8">
       <AdminPageHeader title="Dashboard">
-        <p className="text-sm text-charcoal-700">
-          {data.period.from} – {data.period.to}
-        </p>
+        <PeriodPicker
+          from={data.period.from}
+          to={data.period.to}
+          onChange={(from, to) => setParams(new URLSearchParams({ from, to }))}
+        />
       </AdminPageHeader>
 
       <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
