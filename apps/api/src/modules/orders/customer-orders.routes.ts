@@ -49,6 +49,10 @@ customerOrdersRouter.get('/:id', validate({ params: idParams }), async (req, res
   ok(res, await svc.getMyOrder(req.user!.id, input<{ id: string }>(req.valid.params).id));
 });
 
+customerOrdersRouter.get('/:id/reorder', validate({ params: idParams }), async (req, res) => {
+  ok(res, await svc.reorderItems(req.user!.id, input<{ id: string }>(req.valid.params).id));
+});
+
 customerOrdersRouter.post(
   '/:id/cancel',
   validate({ params: idParams, body: cancelBody }),
