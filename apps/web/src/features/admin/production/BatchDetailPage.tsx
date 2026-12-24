@@ -57,43 +57,45 @@ function FinishForm({ batch }: { batch: BatchDetail }) {
         Record what was actually used. Leftovers go back to stock; anything above what was issued is
         taken from stock.
       </p>
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs uppercase text-charcoal-700">
-          <tr>
-            <th className="py-1">Material</th>
-            <th className="py-1">Issued</th>
-            <th className="py-1">Actually used</th>
-            <th className="py-1">Of which wasted</th>
-          </tr>
-        </thead>
-        <tbody>
-          {batch.materials.map((m) => (
-            <tr key={m.itemId} className="border-t border-beige-200">
-              <td className="py-2">{m.itemName}</td>
-              <td className="py-2">
-                {Number(m.issuedQty)} {m.unit}
-              </td>
-              <td className="py-2 pr-2">
-                <Input
-                  aria-label={`${m.itemName} actually used (${m.unit})`}
-                  inputMode="decimal"
-                  value={actuals[m.itemId] ?? ''}
-                  onChange={(e) => setActuals((a) => ({ ...a, [m.itemId]: e.target.value }))}
-                />
-              </td>
-              <td className="py-2">
-                <Input
-                  aria-label={`${m.itemName} wasted (${m.unit})`}
-                  inputMode="decimal"
-                  placeholder="0"
-                  value={wastage[m.itemId] ?? ''}
-                  onChange={(e) => setWastage((w) => ({ ...w, [m.itemId]: e.target.value }))}
-                />
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs uppercase text-charcoal-700">
+            <tr>
+              <th className="py-1">Material</th>
+              <th className="py-1">Issued</th>
+              <th className="py-1">Actually used</th>
+              <th className="py-1">Of which wasted</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {batch.materials.map((m) => (
+              <tr key={m.itemId} className="border-t border-beige-200">
+                <td className="py-2">{m.itemName}</td>
+                <td className="py-2">
+                  {Number(m.issuedQty)} {m.unit}
+                </td>
+                <td className="py-2 pr-2">
+                  <Input
+                    aria-label={`${m.itemName} actually used (${m.unit})`}
+                    inputMode="decimal"
+                    value={actuals[m.itemId] ?? ''}
+                    onChange={(e) => setActuals((a) => ({ ...a, [m.itemId]: e.target.value }))}
+                  />
+                </td>
+                <td className="py-2">
+                  <Input
+                    aria-label={`${m.itemName} wasted (${m.unit})`}
+                    inputMode="decimal"
+                    placeholder="0"
+                    value={wastage[m.itemId] ?? ''}
+                    onChange={(e) => setWastage((w) => ({ ...w, [m.itemId]: e.target.value }))}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <Field label="Notes (optional)">
         <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
@@ -134,34 +136,36 @@ function CloseCancelledForm({ batch }: { batch: BatchDetail }) {
         The order was cancelled after materials were issued. Enter what can go back to stock; the
         rest is recorded as wastage.
       </p>
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs uppercase text-charcoal-700">
-          <tr>
-            <th className="py-1">Material</th>
-            <th className="py-1">Taken from stock</th>
-            <th className="py-1">Return to stock</th>
-          </tr>
-        </thead>
-        <tbody>
-          {batch.materials.map((m) => (
-            <tr key={m.itemId} className="border-t border-beige-200">
-              <td className="py-2">{m.itemName}</td>
-              <td className="py-2">
-                {Number(m.actualQty ?? m.issuedQty)} {m.unit}
-              </td>
-              <td className="py-2">
-                <Input
-                  aria-label={`${m.itemName} returned (${m.unit})`}
-                  inputMode="decimal"
-                  placeholder="0"
-                  value={returns[m.itemId] ?? ''}
-                  onChange={(e) => setReturns((r) => ({ ...r, [m.itemId]: e.target.value }))}
-                />
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs uppercase text-charcoal-700">
+            <tr>
+              <th className="py-1">Material</th>
+              <th className="py-1">Taken from stock</th>
+              <th className="py-1">Return to stock</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {batch.materials.map((m) => (
+              <tr key={m.itemId} className="border-t border-beige-200">
+                <td className="py-2">{m.itemName}</td>
+                <td className="py-2">
+                  {Number(m.actualQty ?? m.issuedQty)} {m.unit}
+                </td>
+                <td className="py-2">
+                  <Input
+                    aria-label={`${m.itemName} returned (${m.unit})`}
+                    inputMode="decimal"
+                    placeholder="0"
+                    value={returns[m.itemId] ?? ''}
+                    onChange={(e) => setReturns((r) => ({ ...r, [m.itemId]: e.target.value }))}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {close.isError && <Alert tone="error">{close.error.message}</Alert>}
       <Button
         loading={close.isPending}
@@ -255,34 +259,36 @@ export function BatchDetailPage() {
             <h2 id="mat-heading" className="mb-3 text-xl">
               Materials
             </h2>
-            <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase text-charcoal-700">
-                <tr>
-                  <th className="py-1">Material</th>
-                  <th className="py-1 text-right">Planned</th>
-                  <th className="py-1 text-right">Issued</th>
-                  <th className="py-1 text-right">Actual</th>
-                  {batch.materialCost !== undefined && <th className="py-1 text-right">Cost</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {batch.materials.map((m) => (
-                  <tr key={m.id} className="border-t border-beige-200">
-                    <td className="py-1">
-                      {m.itemName} <span className="text-xs text-charcoal-700">{m.sku}</span>
-                    </td>
-                    <td className="py-1 text-right">{Number(m.plannedQty)}</td>
-                    <td className="py-1 text-right">{Number(m.issuedQty)}</td>
-                    <td className="py-1 text-right">
-                      {m.actualQty ? Number(m.actualQty) : '—'} {m.unit}
-                    </td>
-                    {m.cost !== undefined && (
-                      <td className="py-1 text-right">{formatMoney(m.cost)}</td>
-                    )}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="text-xs uppercase text-charcoal-700">
+                  <tr>
+                    <th className="py-1">Material</th>
+                    <th className="py-1 text-right">Planned</th>
+                    <th className="py-1 text-right">Issued</th>
+                    <th className="py-1 text-right">Actual</th>
+                    {batch.materialCost !== undefined && <th className="py-1 text-right">Cost</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {batch.materials.map((m) => (
+                    <tr key={m.id} className="border-t border-beige-200">
+                      <td className="py-1">
+                        {m.itemName} <span className="text-xs text-charcoal-700">{m.sku}</span>
+                      </td>
+                      <td className="py-1 text-right">{Number(m.plannedQty)}</td>
+                      <td className="py-1 text-right">{Number(m.issuedQty)}</td>
+                      <td className="py-1 text-right">
+                        {m.actualQty ? Number(m.actualQty) : '—'} {m.unit}
+                      </td>
+                      {m.cost !== undefined && (
+                        <td className="py-1 text-right">{formatMoney(m.cost)}</td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {batch.materialCost !== undefined && (
               <p className="mt-3 text-right text-sm">
                 Material cost:{' '}
