@@ -145,7 +145,10 @@ export function DashboardPage() {
       </div>
 
       {data.finance && (
-        <section aria-labelledby="margin-heading" className="grid gap-4 sm:grid-cols-3">
+        <section
+          aria-labelledby="margin-heading"
+          className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5"
+        >
           <h2 id="margin-heading" className="sr-only">
             Completed production
           </h2>
@@ -161,6 +164,16 @@ export function DashboardPage() {
             label="Estimated gross margin"
             value={formatMoney(data.finance.completedProduction.grossMargin)}
             hint="Before expenses and delivery costs"
+          />
+          <Stat
+            label="Operating expenses"
+            value={formatMoney(data.finance.expenses)}
+            hint="Dated in this period"
+          />
+          <Stat
+            label="Estimated operating profit"
+            value={formatMoney(data.finance.estimatedOperatingProfit)}
+            hint="Gross margin minus expenses — an estimate"
           />
         </section>
       )}
