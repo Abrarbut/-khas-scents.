@@ -42,4 +42,17 @@ describe('email templates', () => {
     expect(e.subject).toBe('Order KS-1: Shipped');
     expect(e.text).toContain('Courier: TCS — tracking 12345');
   });
+
+  it('renders low-stock alerts with escaped names', () => {
+    const email = render('low_stock', {
+      items: [
+        { name: 'Rose <oil>', sku: 'R1', unit: 'ml', available: '45.0000', threshold: '50.0000' },
+      ],
+      inventoryUrl: 'https://shop.example/admin/inventory?lowStock=true',
+    });
+    expect(email.subject).toBe('Low stock: Rose <oil>');
+    expect(email.text).toContain('45.0000 ml left, alert at 50.0000');
+    expect(email.html).toContain('Rose &lt;oil&gt;');
+    expect(email.html).not.toContain('<oil>');
+  });
 });
