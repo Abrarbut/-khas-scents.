@@ -219,4 +219,26 @@ describe('admin area', () => {
     if (adminOrder.paymentMethod === 'cod') expect(invoice).toHaveTextContent(/collect/i);
     expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
   });
+
+  it('exports the current order filters as CSV', async () => {
+    let exported: URL | undefined;
+    mockApi({
+      '/me': { data: admin },
+      '/admin/orders': { data: [], meta: { page: 1, pageSize: 20, total: 0 } },
+      '/admin/orders/export.csv': (url) => {
+        exported = url;
+        return { body: 'Order number\r\n' };
+      },
+    });
+    const createUrl = vi.fn(() => 'blob:x');
+    Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const user = userEvent.setup();
+    renderRoute('/admin/orders?status=pending&page=2');
+    await user.click(await screen.findByRole('button', { name: 'Export CSV' }));
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    expect(exported?.searchParams.get('status')).toBe('pending');
+    expect(exported?.searchParams.has('page')).toBe(false);
+    expect(createUrl).toHaveBeenCalled();
+  });
 });
