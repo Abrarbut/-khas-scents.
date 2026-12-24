@@ -2,7 +2,7 @@
 
 ## Last Updated
 
-2026-12-25 03:45 PKT (overnight autonomous session)
+2026-12-25 03:57 PKT (overnight autonomous session)
 
 ## Current Project Status
 
@@ -55,7 +55,12 @@ Phase 13 hardening / Phase 14 deployment preparation.
   reviews, WhatsApp) where each section hides when empty.
 - Hardening: CSV formula-injection guard, CORS exposed headers, payment
   webhook signature boundary (disabled), production indexes (0004),
-  dependency audit, admin table accessibility.
+  dependency audit, WCAG AA contrast fixes, field descriptions, admin
+  table accessibility, vendor chunk splitting.
+- Dates are Pakistan business days everywhere (D-026); dashboard period
+  presets and date range.
+- Low-stock email to `ADMIN_NOTIFICATION_EMAIL` when an item crosses its
+  threshold (once per crossing, via the outbox).
 
 ## Work In Progress
 
@@ -116,7 +121,7 @@ vendor chunks, Redis store, Playwright E2E, deployment, smoke tests.
 
 ## Architecture Decisions
 
-See `docs/DECISIONS.md` (D-001 … D-025). Notable implementation choices
+See `docs/DECISIONS.md` (D-001 … D-026). Notable implementation choices
 this session:
 
 - Requirements are rounded **up** to 4 decimals when reserving (`qtyCeil`)
@@ -136,16 +141,17 @@ this session:
 | 0003_notification_attempts   | yes                      |
 | 0004_production_indexes      | yes                      |
 
-## Tests Executed (2026-12-25, ~03:45 PKT)
+## Tests Executed (2026-12-25, ~03:57 PKT)
 
-`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`.
+`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (each
+package), `pnpm build`, `vite preview` smoke of the built web app.
 
 ## Tests Passing
 
-shared 39 · api 183 in 29 files (unit + integration against Postgres,
+shared 39 · api 187 in 30 files (unit + integration against Postgres,
 incl. spec scenarios A–H for reservation, shortfall, concurrency,
 cancellation, pinned formula, idempotent issue, reconciliation/QC,
-invalid transitions) · web 66 in 16 files.
+invalid transitions) · web 71 in 18 files.
 
 ## Tests Failing
 
@@ -153,7 +159,7 @@ None.
 
 ## Build Status
 
-`pnpm build` passes (2026-12-25 03:50). Web: app chunk 24 kB gzip plus
+`pnpm build` passes (2026-12-25 03:57). Web: app chunk 24 kB gzip plus
 vendor chunks react 99 kB, supabase 57 kB, vendor 63 kB (gzip); admin
 pages are separate lazy chunks. Built output served and checked with
 `vite preview`.
