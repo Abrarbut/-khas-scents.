@@ -1,0 +1,23 @@
+import { Router } from 'express';
+import { authenticate, authorize } from './middleware/authenticate.js';
+import { rateLimits } from './middleware/rate-limit.js';
+import { accountRouter } from './modules/account/account.routes.js';
+import { healthRouter } from './modules/health/health.routes.js';
+import { adminUsersRouter } from './modules/users/users.routes.js';
+
+/** Mounts all `/api/v1` routes. Route groups get their own rate limits. */
+export function apiRouter(): Router {
+  const v1 = Router();
+  v1.use('/health', healthRouter);
+
+  // Customer routes
+  v1.use('/me', rateLimits.public(), accountRouter);
+
+  // Admin routes: authentication + staff access on the whole group.
+  const admin = Router();
+  admin.use(authenticate(), rateLimits.admin(), authorize('admin:access'));
+  admin.use('/users', adminUsersRouter);
+  v1.use('/admin', admin);
+
+  return v1;
+}
