@@ -91,6 +91,10 @@ export const routes: RouteObject[] = [
         ),
       },
       {
+        path: 'orders/:id/invoice',
+        lazy: page(() => import('@/features/admin/orders/InvoicePage'), 'InvoicePage'),
+      },
+      {
         path: 'production',
         lazy: page(() => import('@/features/admin/production/BatchesPage'), 'BatchesPage'),
       },
