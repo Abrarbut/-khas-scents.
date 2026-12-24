@@ -12,9 +12,10 @@ import { ApiClientError } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 import { AdminPageHeader } from '../AdminLayout';
 import { useDeleteExpense, useExpenses, useSaveExpense } from './api';
+import { localDay } from '@/lib/dates';
 
 const MONEY = /^\d{1,10}(\.\d{1,2})?$/;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDay();
 const blank = () => ({ category: '', amount: '', incurredOn: today(), description: '' });
 
 function ExpenseForm() {
