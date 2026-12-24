@@ -12,7 +12,7 @@ export function CartLink() {
     >
       <ShoppingBag aria-hidden className="size-5" />
       {count > 0 && (
-        <span className="absolute -right-2 -top-2 flex size-4 items-center justify-center rounded-full bg-gold-600 text-[10px] text-cream-50">
+        <span className="absolute -right-2 -top-2 flex size-4 items-center justify-center rounded-full bg-gold-700 text-[10px] text-cream-50">
           {count > 9 ? '9+' : count}
         </span>
       )}
