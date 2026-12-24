@@ -48,16 +48,13 @@ describe('dashboard summary', () => {
       .post(`/api/v1/orders/${cancelled.order.id}/cancel`)
       .set(cancelled.customer.auth)
       .send({});
-    await request(app)
-      .post('/api/v1/admin/inventory-items')
-      .set(admin.auth)
-      .send({
-        sku: 'OIL-ROSE',
-        name: 'Rose oil',
-        materialType: 'fragrance_oil',
-        unit: 'ml',
-        minStockThreshold: '50',
-      });
+    await request(app).post('/api/v1/admin/inventory-items').set(admin.auth).send({
+      sku: 'OIL-ROSE',
+      name: 'Rose oil',
+      materialType: 'fragrance_oil',
+      unit: 'ml',
+      minStockThreshold: '50',
+    });
     await makeItem('Alcohol', 'ml', '5000', { materialType: 'alcohol' });
 
     const res = await request(app).get('/api/v1/admin/analytics/summary').set(admin.auth);
