@@ -40,6 +40,8 @@ const summary = (finance: boolean) => ({
           materialCost: '1500.00',
           grossMargin: '4500.00',
         },
+        expenses: '1200.00',
+        estimatedOperatingProfit: '3300.00',
       }
     : null,
   topPerfumes: [{ perfumeId: 'p1', name: 'Oud Noir', units: 5 }],
@@ -133,6 +135,7 @@ describe('admin area', () => {
     renderRoute('/admin');
     expect(await screen.findByText('Rs. 12,000')).toBeInTheDocument();
     expect(screen.getByText('Rose oil')).toBeInTheDocument();
+    expect(screen.getByText('Rs. 3,300')).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Admin' });
     expect(within(nav).getByRole('link', { name: /inventory/i })).toBeInTheDocument();
   });
