@@ -165,6 +165,10 @@ Unit costs (`avgUnitCost`, `unitCost`, batch `materialCost`) are only returned t
 `GET /testimonials` — up to 12 active reviews `{ id, authorName, quote, rating }`, ordered by `sortOrder`; cached 5 minutes.
 `GET|POST /admin/testimonials`, `PUT|DELETE /admin/testimonials/:id` (`marketing:write`) — `{ authorName, quote, rating? (1–5), sortOrder, isActive }`. Audited. Only enter real reviews shared with permission.
 
+## Dates
+
+All `from`/`to` date filters (analytics, admin orders and CSV, inventory ledger) are whole **Pakistan business days** (UTC+05:00): `to=2026-12-25` includes orders up to 2026-12-25 23:59:59 PKT. Expense `incurredOn` is a plain calendar date. See D-026.
+
 ## Webhooks
 
 `POST /webhooks/payments` — disabled (404) until `PAYMENT_WEBHOOK_SECRET` is set. Requires header `Khas-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">`; timestamps older than 5 minutes are rejected (401, `details.reason` = `MISSING | MALFORMED | EXPIRED | MISMATCH`). Verified events return 202 and are written to the audit log only — no order or payment changes until a real gateway adapter is built.
