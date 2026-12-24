@@ -31,6 +31,8 @@ export async function enqueueAdminEmail<T extends TemplateName>(
   await enqueueEmail(ex, env().ADMIN_NOTIFICATION_EMAIL, template, payload);
 }
 
+export const adminUrl = (path: string) => `${env().FRONTEND_URL.replace(/\/$/, '')}/admin${path}`;
+
 export const orderUrl = (orderId: string) =>
   `${env().FRONTEND_URL.replace(/\/$/, '')}/account/orders/${orderId}`;
 
