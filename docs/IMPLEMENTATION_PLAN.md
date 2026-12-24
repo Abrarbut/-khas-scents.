@@ -60,7 +60,7 @@ state.
 - [x] Admin CRUD categories, size presets
 - [x] Variants: custom ml sizes, price/discount, order limits
 - [x] Image upload to Supabase Storage (type/size validation) — needs bucket + service key to run
-- [ ] Admin UI screens
+- [x] Admin UI screens: products (details, sizes, images by URL), formula versions, packaging, capacity, coupons, delivery rules, store settings — [ ] categories/size presets UI, image file upload UI
 - **Acceptance:** custom 40 ml variant can be created and bought;
   archiving keeps order history intact.
 
@@ -116,6 +116,7 @@ state.
 - [x] Dashboard metrics API with date filters — [ ] charts UI
 - [x] Cost of goods from issue snapshots; estimated gross profit — [ ] expenses
 - [ ] CSV export
+- [x] Printable invoice / packing slip (admin) and customer "Order again"
 - **Acceptance:** figures match seeded fixtures; revenue ≠ profit labels.
 
 ## Phase 12 — Notifications and integrations
