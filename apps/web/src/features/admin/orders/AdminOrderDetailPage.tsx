@@ -275,6 +275,12 @@ export function AdminOrderDetailPage() {
       </Link>
       <AdminPageHeader title={`Order ${order.orderNumber}`}>
         <OrderStatusBadge status={order.status} />
+        <Link
+          to={`/admin/orders/${order.id}/invoice`}
+          className="text-sm underline underline-offset-4"
+        >
+          Invoice
+        </Link>
       </AdminPageHeader>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
