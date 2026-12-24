@@ -48,7 +48,7 @@ state.
 ## Phase 3 — Customer storefront
 
 - [x] Public catalogue API: list (filters, sort, pagination), detail, categories, search
-- [ ] Homepage (hero, featured, new arrivals, best sellers, categories, testimonials, WhatsApp)
+- [x] Homepage (hero, promises, featured, new arrivals, best sellers by delivered units, categories, WhatsApp) — testimonials wait for real reviews from the owner
 - [x] Catalogue page with filters; product detail with size selector and gallery
 - [x] Floating WhatsApp button, product inquiry link
 - **Acceptance:** only active, non-archived products/variants returned;
