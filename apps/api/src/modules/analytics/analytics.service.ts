@@ -9,6 +9,7 @@ import {
 } from '../../database/schema/index.js';
 import { dec, money } from '../../lib/decimal.js';
 import { availableQty } from '../inventory/ledger.service.js';
+import { expenseTotal } from '../finance/expenses.service.js';
 
 export interface Period {
   from: Date;
@@ -113,6 +114,10 @@ export async function dashboardSummary(p: Period, opts: { showFinance: boolean }
 
   const ordersByStatus = Object.fromEntries(statusRows.map((r) => [r.status, r.n]));
   const avgOrder = sales!.orders ? dec(sales!.revenue).div(sales!.orders) : dec(0);
+  const fromDay = p.from.toISOString().slice(0, 10);
+  const toDay = new Date(p.to.getTime() - 86_400_000).toISOString().slice(0, 10);
+  const expenses = opts.showFinance ? await expenseTotal(fromDay, toDay) : '0.00';
+  const grossMargin = dec(cogs!.revenue).minus(cogs!.cost);
   const finance = opts.showFinance
     ? {
         revenue: money(sales!.revenue),
@@ -122,8 +127,16 @@ export async function dashboardSummary(p: Period, opts: { showFinance: boolean }
         completedProduction: {
           revenue: money(cogs!.revenue),
           materialCost: money(cogs!.cost),
-          grossMargin: money(dec(cogs!.revenue).minus(cogs!.cost)),
+          grossMargin: money(grossMargin),
         },
+        /** Operating expenses dated within the period. */
+        expenses,
+        /**
+         * Gross margin on completed production minus operating expenses.
+         * An estimate: packaging labour, refunds and delivery costs paid to
+         * couriers are not tracked separately yet.
+         */
+        estimatedOperatingProfit: money(grossMargin.minus(expenses)),
       }
     : null;
 
