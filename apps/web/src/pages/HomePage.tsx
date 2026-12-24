@@ -162,7 +162,7 @@ function WhatsAppBand() {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-8 inline-block border border-gold-500 px-8 py-3 text-sm uppercase tracking-[0.2em] transition-colors hover:bg-gold-600"
+        className="mt-8 inline-block border border-gold-500 px-8 py-3 text-sm uppercase tracking-[0.2em] transition-colors hover:bg-gold-700"
       >
         Ask us on WhatsApp
       </a>
@@ -178,7 +178,7 @@ export function HomePage() {
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 py-24 text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-gold-600">Handcrafted in Pakistan</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-gold-700">Handcrafted in Pakistan</p>
         <h1 className="mt-4 text-5xl text-charcoal-900 md:text-7xl">
           The art of a signature scent
         </h1>
