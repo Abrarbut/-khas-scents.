@@ -357,6 +357,32 @@ describe('admin order management (spec H)', () => {
     ).toBe(0);
   });
 
+  it('exports filtered orders as CSV, with costs only for finance roles', async () => {
+    const order = await placeOrder(2);
+    const res = await request(app)
+      .get('/api/v1/admin/orders/export.csv?status=pending')
+      .set(admin.auth);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/text\/csv/);
+    expect(res.headers['content-disposition']).toMatch(/attachment; filename="orders-/);
+    const [header, ...rows] = res.text
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .split('\r\n');
+    expect(header).toContain('Material cost');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain(order.orderNumber);
+    expect(rows[0]).toContain('x2');
+
+    const staff = await createUser(['order_staff']);
+    const limited = await request(app).get('/api/v1/admin/orders/export.csv').set(staff.auth);
+    expect(limited.status).toBe(200);
+    expect(limited.text).not.toContain('Material cost');
+    expect(
+      (await request(app).get('/api/v1/admin/orders/export.csv').set(customer.auth)).status,
+    ).toBe(403);
+  });
+
   it('keeps admin notes private and separates payment from status', async () => {
     const order = await placeOrder(1);
     await request(app)
