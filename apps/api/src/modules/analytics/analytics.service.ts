@@ -8,6 +8,7 @@ import {
   productionConsumptions,
 } from '../../database/schema/index.js';
 import { dec, money } from '../../lib/decimal.js';
+import { businessToday, endOfBusinessDay, startOfBusinessDay } from '../../lib/business-day.js';
 import { availableQty } from '../inventory/ledger.service.js';
 import { expenseTotal } from '../finance/expenses.service.js';
 
@@ -19,13 +20,16 @@ export interface Period {
 
 /** Defaults to the last 30 days (inclusive of today). */
 export function periodFrom(from?: string, to?: string): Period {
-  const end = to
-    ? new Date(`${to}T00:00:00Z`)
-    : new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
-  const toExcl = new Date(end.getTime() + 86_400_000);
-  const start = from ? new Date(`${from}T00:00:00Z`) : new Date(toExcl.getTime() - 30 * 86_400_000);
+  const toExcl = endOfBusinessDay(to ?? businessToday());
+  const start = from ? startOfBusinessDay(from) : new Date(toExcl.getTime() - 30 * 86_400_000);
   return { from: start, to: toExcl };
 }
+
+/** Business dates (YYYY-MM-DD) covered by a period, for display and expenses. */
+const periodDays = (p: Period) => ({
+  from: businessToday(p.from),
+  to: businessToday(new Date(p.to.getTime() - 1)),
+});
 
 const inPeriod = (p: Period) => and(gte(orders.createdAt, p.from), lt(orders.createdAt, p.to));
 
@@ -114,9 +118,8 @@ export async function dashboardSummary(p: Period, opts: { showFinance: boolean }
 
   const ordersByStatus = Object.fromEntries(statusRows.map((r) => [r.status, r.n]));
   const avgOrder = sales!.orders ? dec(sales!.revenue).div(sales!.orders) : dec(0);
-  const fromDay = p.from.toISOString().slice(0, 10);
-  const toDay = new Date(p.to.getTime() - 86_400_000).toISOString().slice(0, 10);
-  const expenses = opts.showFinance ? await expenseTotal(fromDay, toDay) : '0.00';
+  const days = periodDays(p);
+  const expenses = opts.showFinance ? await expenseTotal(days.from, days.to) : '0.00';
   const grossMargin = dec(cogs!.revenue).minus(cogs!.cost);
   const finance = opts.showFinance
     ? {
@@ -141,10 +144,7 @@ export async function dashboardSummary(p: Period, opts: { showFinance: boolean }
     : null;
 
   return {
-    period: {
-      from: p.from.toISOString().slice(0, 10),
-      to: new Date(p.to.getTime() - 86_400_000).toISOString().slice(0, 10),
-    },
+    period: days,
     orders: {
       count: sales!.orders,
       cancelled: sales!.cancelled,
