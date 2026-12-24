@@ -11,6 +11,7 @@ import { adminOrdersRouter } from './modules/orders/admin-orders.routes.js';
 import { productionRouter } from './modules/production/production.routes.js';
 import { marketingRouter } from './modules/marketing/marketing.routes.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
+import { expensesRouter } from './modules/finance/expenses.routes.js';
 import { formulasRouter } from './modules/formulas/formulas.routes.js';
 import { inventoryRouter } from './modules/inventory/inventory.routes.js';
 import { adminSettingsRouter, publicSettingsRouter } from './modules/settings/settings.routes.js';
@@ -40,6 +41,7 @@ export function apiRouter(): Router {
   admin.use(formulasRouter);
   admin.use(marketingRouter);
   admin.use('/analytics', analyticsRouter);
+  admin.use('/expenses', expensesRouter);
   admin.use('/orders', adminOrdersRouter);
   admin.use('/production-batches', productionRouter);
   v1.use('/admin', admin);
