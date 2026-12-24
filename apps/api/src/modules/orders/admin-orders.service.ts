@@ -274,6 +274,14 @@ export async function transition(req: Request, orderId: string, input: OrderTran
         Object.assign(extra, { courierName, trackingNumber });
         break;
       }
+      case 'delivered':
+        // Best sellers rank by units actually delivered.
+        await tx.execute(sql`
+          update perfumes p set popularity_score = p.popularity_score + s.units
+          from (select perfume_id, sum(quantity)::int as units from order_items
+                where order_id = ${orderId} group by perfume_id) s
+          where p.id = s.perfume_id`);
+        break;
       case 'cancelled': {
         if (!input.note) throw new ValidationError('A cancellation reason is required');
         extra.cancelledReason = input.note;
