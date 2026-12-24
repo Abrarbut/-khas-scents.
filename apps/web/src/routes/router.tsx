@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { StorefrontLayout } from '@/components/layout/StorefrontLayout';
 import { CartPage } from '@/features/cart/CartPage';
@@ -13,18 +14,13 @@ import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { SignInPage } from '@/features/auth/pages/SignInPage';
 import { SignUpPage } from '@/features/auth/pages/SignUpPage';
-import { AdminLayout } from '@/features/admin/AdminLayout';
-import { DashboardPage } from '@/features/admin/dashboard/DashboardPage';
-import { InventoryPage } from '@/features/admin/inventory/InventoryPage';
-import { LedgerPage } from '@/features/admin/inventory/LedgerPage';
-import { AdminOrderDetailPage } from '@/features/admin/orders/AdminOrderDetailPage';
-import { AdminOrdersPage } from '@/features/admin/orders/AdminOrdersPage';
-import { BatchDetailPage } from '@/features/admin/production/BatchDetailPage';
-import { BatchesPage } from '@/features/admin/production/BatchesPage';
-import { ProductEditPage } from '@/features/admin/products/ProductEditPage';
-import { ProductsPage } from '@/features/admin/products/ProductsPage';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+
+/** Lazy route helper: loads a module and uses one of its named exports as the page. */
+function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: keyof M) {
+  return async () => ({ Component: (await load())[name] as ComponentType });
+}
 
 export const routes: RouteObject[] = [
   {
@@ -75,18 +71,49 @@ export const routes: RouteObject[] = [
     ],
   },
   {
+    // The admin area is code-split so customers never download it.
     path: 'admin',
-    element: <AdminLayout />,
+    lazy: async () => ({ Component: (await import('@/features/admin/AdminLayout')).AdminLayout }),
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: 'orders', element: <AdminOrdersPage /> },
-      { path: 'orders/:id', element: <AdminOrderDetailPage /> },
-      { path: 'production', element: <BatchesPage /> },
-      { path: 'production/:id', element: <BatchDetailPage /> },
-      { path: 'inventory', element: <InventoryPage /> },
-      { path: 'inventory/ledger', element: <LedgerPage /> },
-      { path: 'products', element: <ProductsPage /> },
-      { path: 'products/:id', element: <ProductEditPage /> },
+      {
+        index: true,
+        lazy: page(() => import('@/features/admin/dashboard/DashboardPage'), 'DashboardPage'),
+      },
+      {
+        path: 'orders',
+        lazy: page(() => import('@/features/admin/orders/AdminOrdersPage'), 'AdminOrdersPage'),
+      },
+      {
+        path: 'orders/:id',
+        lazy: page(
+          () => import('@/features/admin/orders/AdminOrderDetailPage'),
+          'AdminOrderDetailPage',
+        ),
+      },
+      {
+        path: 'production',
+        lazy: page(() => import('@/features/admin/production/BatchesPage'), 'BatchesPage'),
+      },
+      {
+        path: 'production/:id',
+        lazy: page(() => import('@/features/admin/production/BatchDetailPage'), 'BatchDetailPage'),
+      },
+      {
+        path: 'inventory',
+        lazy: page(() => import('@/features/admin/inventory/InventoryPage'), 'InventoryPage'),
+      },
+      {
+        path: 'inventory/ledger',
+        lazy: page(() => import('@/features/admin/inventory/LedgerPage'), 'LedgerPage'),
+      },
+      {
+        path: 'products',
+        lazy: page(() => import('@/features/admin/products/ProductsPage'), 'ProductsPage'),
+      },
+      {
+        path: 'products/:id',
+        lazy: page(() => import('@/features/admin/products/ProductEditPage'), 'ProductEditPage'),
+      },
     ],
   },
 ];
