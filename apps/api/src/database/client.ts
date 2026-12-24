@@ -5,6 +5,10 @@ import * as schema from './schema/index.js';
 
 // Return numeric/decimal columns as strings (never JS floats) – D-007.
 pg.types.setTypeParser(pg.types.builtins.NUMERIC, (v) => v);
+// Drizzle parses json/jsonb itself; letting pg parse first double-decodes
+// string scalars (e.g. "923001234567" would become a number).
+pg.types.setTypeParser(pg.types.builtins.JSON, (v) => v);
+pg.types.setTypeParser(pg.types.builtins.JSONB, (v) => v);
 
 export type Database = NodePgDatabase<typeof schema>;
 /** A transaction handle; services accept `Executor` so they compose inside one transaction. */
