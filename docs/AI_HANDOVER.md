@@ -81,9 +81,9 @@ workflow, homepage sections review, Playwright E2E, deployment.
 
 ## Known Bugs and Risks
 
-- Cancelling an order **after** production started cancels open batches
-  but does not return issued materials automatically; use an inventory
-  adjustment (`return_to_stock` via adjustment) until a workflow exists.
+- Cancelling an order **after** production started cancels open batches;
+  staff then close each batch (`close-cancelled`) to return reusable
+  materials. Until they do, issued materials stay out of stock.
 - The notification dispatcher runs in-process (every 15 s). With several
   API instances it is safe (`SKIP LOCKED`) but each instance polls.
 - Rate limiting uses the in-memory store unless Redis is configured.
