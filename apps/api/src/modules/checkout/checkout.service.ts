@@ -19,6 +19,12 @@ import { loadOrderParts } from '../orders/orders.repository.js';
 import { unitDiscount } from '../pricing/pricing.js';
 import { getSetting } from '../settings/settings.service.js';
 import { quoteCart } from './quote.service.js';
+import {
+  enqueueAdminEmail,
+  enqueueEmail,
+  orderUrl,
+} from '../notifications/notifications.service.js';
+import type { OrderSummaryPayload } from '../notifications/templates.js';
 
 export const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9_-]{16,100}$/;
 
@@ -191,6 +197,25 @@ export async function placeOrder(userId: string, input: CheckoutInput, idempoten
       if (!profile.phone)
         await tx.update(profiles).set({ phone: address.phone }).where(eq(profiles.id, userId));
       await clearCart(tx, userId);
+      const summary: OrderSummaryPayload = {
+        orderNumber: order!.orderNumber,
+        customerName: address.recipientName,
+        paymentMethod: input.paymentMethod,
+        items: quote.lines.map((l) => ({
+          name: l.perfumeName,
+          volumeMl: l.volumeMl,
+          quantity: l.quantity,
+          lineTotal: l.lineTotal,
+        })),
+        subtotal: quote.subtotal,
+        discountTotal: quote.discountTotal,
+        deliveryCharge: quote.deliveryCharge,
+        grandTotal: quote.grandTotal,
+        city: address.city,
+        orderUrl: orderUrl(order!.id),
+      };
+      await enqueueEmail(tx, profile.email, 'order_placed', summary);
+      await enqueueAdminEmail(tx, 'admin_new_order', summary);
       return order!.id;
     });
 
