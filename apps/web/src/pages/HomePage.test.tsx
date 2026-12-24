@@ -1,6 +1,9 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mockApi, perfumeFixture } from '@/test/mock-api';
 import { renderRoute } from '@/test/render';
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('storefront routing', () => {
   it('renders the homepage hero without login', () => {
@@ -34,5 +37,30 @@ describe('protected routes', () => {
     await screen.findByRole('heading', { name: /welcome back/i });
     expect(router.state.location.pathname).toBe('/sign-in');
     expect(router.state.location.search).toBe('?next=%2Faccount');
+  });
+});
+
+describe('homepage sections', () => {
+  it('shows shelves with products, categories and WhatsApp, hiding empty shelves', async () => {
+    mockApi({
+      '/perfumes': (url) =>
+        url.searchParams.get('newArrival') === 'true'
+          ? { body: { data: [], meta: { page: 1, pageSize: 4, total: 0 } } }
+          : { body: { data: [perfumeFixture()], meta: { page: 1, pageSize: 4, total: 1 } } },
+      '/categories': { data: [{ id: 'c1', name: 'Attar', slug: 'attar', description: null }] },
+      '/settings': { data: { 'contact.whatsapp': '923001234567' } },
+    });
+    renderRoute('/');
+    expect(await screen.findByRole('heading', { name: 'Featured' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Best sellers' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'New arrivals' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Attar' })).toHaveAttribute(
+      'href',
+      '/shop?category=attar',
+    );
+    expect(await screen.findByRole('link', { name: /ask us on whatsapp/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('wa.me/923001234567'),
+    );
   });
 });
