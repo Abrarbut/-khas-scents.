@@ -202,3 +202,29 @@ packaging → ready_for_dispatch → shipped → delivered`, and `cancelled`.
 - `packages/validation` and `packages/types` are merged into
   `packages/shared` (Zod schemas + inferred types + enums) to avoid
   packaging overhead. Business rules stay in the API.
+
+## D-023 — In-memory rate limiting for a single API instance
+
+- **Status:** Accepted
+- Rate limits use express-rate-limit's in-memory store. That is correct
+  while the API runs as one instance (the launch plan). If it is scaled to
+  several instances, add a shared store (Redis via `REDIS_URL`) so limits
+  apply across instances; until then Redis would add cost without benefit.
+- Checkout and admin limits are keyed by user (authentication runs first);
+  public limits are keyed by IP, so `TRUST_PROXY` must match the host's
+  proxy hops in production.
+
+## D-024 — Online payments: signed webhook boundary, no gateway yet
+
+- **Status:** Accepted
+- `POST /webhooks/payments` verifies a timestamped HMAC signature and
+  records the event, but changes nothing until a gateway (JazzCash,
+  Easypaisa, card) is chosen and an adapter maps its events to payments.
+  Orders are never marked paid from a browser redirect.
+
+## D-025 — Best sellers rank by delivered units
+
+- **Status:** Accepted
+- `perfumes.popularity_score` increases by the units of each order when it
+  is marked delivered, so "Best sellers" reflects completed sales rather
+  than views or abandoned orders.
