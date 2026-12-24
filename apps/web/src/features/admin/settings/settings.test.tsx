@@ -54,6 +54,7 @@ describe('store settings', () => {
       '/me': { data: owner },
       '/admin/coupons': { data: [] },
       '/admin/delivery-rules': { data: [] },
+      '/admin/testimonials': { data: [] },
       'POST /admin/coupons': (_u, init) => {
         body = JSON.parse(String(init?.body));
         return { status: 201, body: { data: {} } };
@@ -73,6 +74,35 @@ describe('store settings', () => {
         maxDiscount: '500',
         perUserLimit: 1,
         usageLimit: null,
+      }),
+    );
+  });
+
+  it('adds a customer review with stars', async () => {
+    let body: unknown;
+    mockApi({
+      '/me': { data: owner },
+      '/admin/coupons': { data: [] },
+      '/admin/delivery-rules': { data: [] },
+      '/admin/testimonials': { data: [] },
+      'POST /admin/testimonials': (_u, init) => {
+        body = JSON.parse(String(init?.body));
+        return { status: 201, body: { data: {} } };
+      },
+    });
+    const user = userEvent.setup();
+    renderRoute('/admin/promotions');
+    await user.type(await screen.findByLabelText('Customer name'), 'Ayesha');
+    await user.type(screen.getByLabelText('Review'), 'Lovely and long lasting.');
+    await user.selectOptions(screen.getByLabelText('Stars'), '5');
+    await user.click(screen.getByRole('button', { name: 'Add review' }));
+    await waitFor(() =>
+      expect(body).toEqual({
+        authorName: 'Ayesha',
+        quote: 'Lovely and long lasting.',
+        rating: 5,
+        sortOrder: 0,
+        isActive: true,
       }),
     );
   });
