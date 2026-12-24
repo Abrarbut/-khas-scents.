@@ -64,8 +64,14 @@ export async function deleteCoupon(req: Request, id: string) {
   return db().transaction(async (tx) => {
     const [before] = await tx.select().from(coupons).where(eq(coupons.id, id)).for('update');
     if (!before) throw new NotFoundError('Coupon');
-    if (before.usedCount > 0)
-      throw new ConflictError('Used coupons cannot be deleted; deactivate it instead');
+    const [used] = await tx
+      .select({ id: orders.id })
+      .from(orders)
+      .where(eq(orders.couponId, id))
+      .limit(1);
+    if (before.usedCount > 0 || used) {
+      throw new ConflictError('Coupons used on an order cannot be deleted; deactivate it instead');
+    }
     await tx.delete(coupons).where(eq(coupons.id, id));
     await audit(tx, req, { action: 'coupon.delete', entityType: 'coupon', entityId: id, before });
   });
