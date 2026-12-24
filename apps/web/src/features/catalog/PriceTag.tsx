@@ -16,7 +16,7 @@ export function PriceTag({ variant, from }: { variant?: PublicVariant; from?: st
       <span className="text-lg font-medium">{formatMoney(variant.effectivePrice)}</span>
       {discounted && (
         <>
-          <s className="text-sm text-charcoal-700/60">
+          <s className="text-sm text-charcoal-700/75">
             <span className="sr-only">Was </span>
             {formatMoney(variant.price)}
           </s>
