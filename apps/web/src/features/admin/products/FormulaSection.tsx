@@ -115,81 +115,87 @@ function FormulaEditor({
           </Select>
         </Field>
       </div>
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs uppercase text-charcoal-700">
-          <tr>
-            <th className="py-1">Material</th>
-            <th className="py-1">Quantity</th>
-            <th className="py-1">Unit</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => {
-            const item = byId.get(r.itemId);
-            const units = item ? UNITS.filter((u) => dimension(u) === dimension(item.unit)) : UNITS;
-            return (
-              <tr key={i} className="border-t border-beige-200">
-                <td className="py-1.5 pr-2">
-                  <Select
-                    aria-label={`Ingredient ${i + 1}`}
-                    value={r.itemId}
-                    onChange={(e) => {
-                      const m = byId.get(e.target.value);
-                      setRow(i, { itemId: e.target.value, unit: m ? m.unit : r.unit });
-                    }}
-                  >
-                    <option value="">Choose material…</option>
-                    {materials.map((m) => (
-                      <option
-                        key={m.id}
-                        value={m.id}
-                        disabled={ids.includes(m.id) && m.id !== r.itemId}
-                      >
-                        {m.name} ({m.sku})
-                      </option>
-                    ))}
-                  </Select>
-                </td>
-                <td className="py-1.5 pr-2">
-                  <Input
-                    aria-label={`Ingredient ${i + 1} quantity`}
-                    inputMode="decimal"
-                    value={r.quantity}
-                    onChange={(e) => setRow(i, { quantity: e.target.value })}
-                    className="w-28"
-                  />
-                </td>
-                <td className="py-1.5 pr-2">
-                  <Select
-                    aria-label={`Ingredient ${i + 1} unit`}
-                    value={r.unit}
-                    onChange={(e) => setRow(i, { unit: e.target.value as Unit })}
-                    className="w-24"
-                  >
-                    {units.map((u) => (
-                      <option key={u} value={u}>
-                        {u}
-                      </option>
-                    ))}
-                  </Select>
-                </td>
-                <td className="py-1.5 text-right">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setRows(rows.filter((_, j) => j !== i))}
-                    disabled={rows.length === 1}
-                  >
-                    Remove
-                  </Button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs uppercase text-charcoal-700">
+            <tr>
+              <th className="py-1">Material</th>
+              <th className="py-1">Quantity</th>
+              <th className="py-1">Unit</th>
+              <th>
+                <span className="sr-only">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const item = byId.get(r.itemId);
+              const units = item
+                ? UNITS.filter((u) => dimension(u) === dimension(item.unit))
+                : UNITS;
+              return (
+                <tr key={i} className="border-t border-beige-200">
+                  <td className="py-1.5 pr-2">
+                    <Select
+                      aria-label={`Ingredient ${i + 1}`}
+                      value={r.itemId}
+                      onChange={(e) => {
+                        const m = byId.get(e.target.value);
+                        setRow(i, { itemId: e.target.value, unit: m ? m.unit : r.unit });
+                      }}
+                    >
+                      <option value="">Choose material…</option>
+                      {materials.map((m) => (
+                        <option
+                          key={m.id}
+                          value={m.id}
+                          disabled={ids.includes(m.id) && m.id !== r.itemId}
+                        >
+                          {m.name} ({m.sku})
+                        </option>
+                      ))}
+                    </Select>
+                  </td>
+                  <td className="py-1.5 pr-2">
+                    <Input
+                      aria-label={`Ingredient ${i + 1} quantity`}
+                      inputMode="decimal"
+                      value={r.quantity}
+                      onChange={(e) => setRow(i, { quantity: e.target.value })}
+                      className="w-28"
+                    />
+                  </td>
+                  <td className="py-1.5 pr-2">
+                    <Select
+                      aria-label={`Ingredient ${i + 1} unit`}
+                      value={r.unit}
+                      onChange={(e) => setRow(i, { unit: e.target.value as Unit })}
+                      className="w-24"
+                    >
+                      {units.map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                    </Select>
+                  </td>
+                  <td className="py-1.5 text-right">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setRows(rows.filter((_, j) => j !== i))}
+                      disabled={rows.length === 1}
+                    >
+                      Remove
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <Button
         type="button"
         size="sm"
