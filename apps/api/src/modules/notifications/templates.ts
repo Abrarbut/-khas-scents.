@@ -28,10 +28,16 @@ export interface StatusPayload {
   orderUrl: string;
 }
 
+export interface LowStockPayload {
+  items: { name: string; sku: string; unit: string; available: string; threshold: string }[];
+  inventoryUrl: string;
+}
+
 export type TemplatePayloads = {
   order_placed: OrderSummaryPayload;
   admin_new_order: OrderSummaryPayload;
   order_status: StatusPayload;
+  low_stock: LowStockPayload;
 };
 export type TemplateName = keyof TemplatePayloads;
 
@@ -147,6 +153,24 @@ export function render<T extends TemplateName>(
         html: layout(
           subject,
           `${parts.map((x) => `<p>${esc(x)}</p>`).join('')}<p><a href="${esc(p.orderUrl)}" style="color:#a88b4a">View order</a></p>`,
+        ),
+      };
+    }
+    case 'low_stock': {
+      const p = payload as LowStockPayload;
+      const subject =
+        p.items.length === 1
+          ? `Low stock: ${p.items[0]!.name}`
+          : `Low stock: ${p.items.length} materials`;
+      const rows = p.items.map(
+        (i) => `${i.name} (${i.sku}): ${i.available} ${i.unit} left, alert at ${i.threshold}`,
+      );
+      return {
+        subject,
+        text: `These materials reached their low-stock level:\n\n${rows.join('\n')}\n\nInventory: ${p.inventoryUrl}`,
+        html: layout(
+          subject,
+          `<p>These materials reached their low-stock level:</p><ul>${rows.map((r) => `<li>${esc(r)}</li>`).join('')}</ul><p><a href="${esc(p.inventoryUrl)}" style="color:#a88b4a">Open inventory</a></p>`,
         ),
       };
     }
