@@ -12,7 +12,8 @@ interface FieldProps {
 export function Field({ label, error, hint, required, children }: FieldProps) {
   const id = useId();
   const describedBy =
-    [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+    // The hint is replaced by the error, so only reference what is rendered.
+    (error ? `${id}-error` : hint ? `${id}-hint` : '') || undefined;
   const control = isValidElement(children)
     ? cloneElement(children, {
         id,
@@ -32,7 +33,7 @@ export function Field({ label, error, hint, required, children }: FieldProps) {
       </label>
       {control}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-charcoal-700/70">
+        <p id={`${id}-hint`} className="text-xs text-charcoal-700">
           {hint}
         </p>
       )}
