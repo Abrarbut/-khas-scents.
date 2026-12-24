@@ -1,3 +1,4 @@
 export * from './enums/index.js';
 export * from './schemas/common.js';
+export * from './schemas/account.js';
 export * from './api.js';
