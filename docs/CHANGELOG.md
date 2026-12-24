@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-25 — Admin UI, back-office extras and hardening
+
+- **Admin web UI:** dashboard, orders (filters, CSV export, transitions,
+  payment, notes, printable invoice), production batches (finish, QC,
+  close-out after cancellation), inventory and ledger, products (details,
+  sizes, images by URL or upload, formula versions, packaging, capacity),
+  categories and size presets, promotions (coupons, delivery, reviews),
+  expenses, customers and team roles, store settings incl. bank details.
+  Admin area is lazy-loaded.
+- **Features:** customer "Order again"; homepage sections (featured, new,
+  best sellers, categories, reviews, WhatsApp); operating expenses with an
+  estimated operating profit; testimonials API; cancelled batch close-out
+  (returns to stock, rest as wastage); best sellers ranked by delivered
+  units; disabled-by-default signed payment webhook boundary.
+- **Database:** `0004_production_indexes`.
+- **API changes:** `GET /orders/:id/reorder`, `GET /admin/orders/export.csv`,
+  `POST /admin/production-batches/:id/close-cancelled`, `/admin/expenses`,
+  `/testimonials`, `/admin/testimonials`, `POST /webhooks/payments`;
+  analytics `finance.expenses` and `finance.estimatedOperatingProfit`.
+- **Fixes:** CORS now exposes `Idempotent-Replayed`, `X-Export-Truncated`
+  and `Content-Disposition` to the web origin; CSV material cost uses the
+  same issued-quantity fallback as analytics; admin tables scroll on
+  phones and label their action columns; customer payment-proof links
+  show their domain with a verification warning.
+- **Tests executed:** shared 39, api 183, web 66 — all passing; lint,
+  typecheck, format and `pnpm build` clean.
+- **Known limitations:** Supabase, Google OAuth, storage and email need
+  owner credentials; no online gateway yet; Playwright E2E and deployment
+  pending.
+
 ## 2026-12-25 — Phases 2–12: commerce, inventory, formulas, production
 
 - **Features:** Supabase JWT auth with roles/permissions and owner-only
@@ -22,8 +52,8 @@
   "cart empty".
 - **Tests executed:** shared 35, api 163, web 45 — all passing; lint,
   typecheck and format clean.
-- **Known limitations:** admin web UI not built yet; post-production
-  cancellation needs a manual stock adjustment; credentials-dependent
+- **Known limitations (at the time):** admin web UI not built yet;
+  post-production cancellation needed a manual stock adjustment; credentials-dependent
   features (Supabase, Google OAuth, storage, email) untested end-to-end.
 
 ## 2026-12-25 — Phase 1: monorepo and database foundation
