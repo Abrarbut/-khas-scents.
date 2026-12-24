@@ -5,6 +5,7 @@ import { accountRouter } from './modules/account/account.routes.js';
 import { adminCatalogRouter } from './modules/catalog/catalog.admin.routes.js';
 import { publicCatalogRouter } from './modules/catalog/catalog.public.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { adminSettingsRouter, publicSettingsRouter } from './modules/settings/settings.routes.js';
 import { adminUsersRouter } from './modules/users/users.routes.js';
 
 /** Mounts all `/api/v1` routes. Route groups get their own rate limits. */
@@ -14,6 +15,7 @@ export function apiRouter(): Router {
 
   // Public catalogue (no authentication)
   v1.use(publicCatalogRouter);
+  v1.use('/settings', publicSettingsRouter);
 
   // Customer routes
   v1.use('/me', rateLimits.public(), accountRouter);
@@ -23,6 +25,7 @@ export function apiRouter(): Router {
   admin.use(authenticate(), rateLimits.admin(), authorize('admin:access'));
   admin.use('/users', adminUsersRouter);
   admin.use(adminCatalogRouter);
+  admin.use('/settings', adminSettingsRouter);
   v1.use('/admin', admin);
 
   return v1;
