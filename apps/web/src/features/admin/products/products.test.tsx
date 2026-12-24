@@ -175,4 +175,32 @@ describe('product admin', () => {
       }),
     );
   });
+
+  it('uploads an image file and explains when storage is not set up', async () => {
+    let sent: { type?: string; alt?: string | null } = {};
+    mockApi({
+      ...base,
+      '/admin/perfumes/p1/formulas': { data: [] },
+      'POST /admin/perfumes/p1/images/upload': (url, init) => {
+        sent = {
+          type: new Headers(init?.headers).get('Content-Type') ?? undefined,
+          alt: url.searchParams.get('alt'),
+        };
+        return {
+          status: 503,
+          body: { error: { code: 'INTERNAL_ERROR', message: 'Image storage is not configured' } },
+        };
+      },
+    });
+    const user = userEvent.setup();
+    const { container } = renderRoute('/admin/products/p1');
+    await screen.findByText('Upload image');
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    await user.upload(
+      input,
+      new File([new Uint8Array([0xff, 0xd8, 0xff])], 'a.jpg', { type: 'image/jpeg' }),
+    );
+    expect(await screen.findByText(/image storage is not set up yet/i)).toBeInTheDocument();
+    expect(sent).toEqual({ type: 'image/jpeg', alt: 'Oud Noir' });
+  });
 });
