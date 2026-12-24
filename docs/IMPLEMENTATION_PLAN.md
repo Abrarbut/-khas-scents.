@@ -123,13 +123,13 @@ state.
 
 - [x] Email provider abstraction + transactional outbox (order confirmation, status, admin alert)
 - [ ] WhatsApp click-to-chat; Business API boundary (disabled)
-- [ ] Payment provider boundary + webhook signature verification skeleton
+- [x] Payment provider boundary + webhook signature verification skeleton (`POST /webhooks/payments`, 404 until `PAYMENT_WEBHOOK_SECRET`; records events only)
 - **Acceptance:** notifications recorded; failures do not break orders.
 
 ## Phase 13 — Security, performance and accessibility hardening
 
 - [ ] Rate limit tuning, Redis store option, trusted proxy
-- [ ] Dependency audit, headers review, upload validation review
+- [x] Dependency audit (prod: clean; dev: 1 moderate esbuild via drizzle-kit, dev-server only), CORS exposed-headers fix — [ ] upload validation review
 - [ ] Accessibility pass (keyboard, focus, contrast, labels)
 - [ ] Query/index review
 - [ ] Split vendor chunks (main bundle ≈ 250 kB gzip; admin is already lazy-loaded)
