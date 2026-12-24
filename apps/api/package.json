@@ -1,0 +1,19 @@
+{
+  "name": "@khas/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "tsup",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env src/database/migrate.ts",
+    "db:migrate:test": "tsx --env-file-if-exists=.env.test src/database/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env src/database/seed.ts",
+    "grant-owner": "tsx --env-file-if-exists=.env scripts/grant-owner.ts"
+  }
+}
