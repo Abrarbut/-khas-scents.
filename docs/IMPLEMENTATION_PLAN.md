@@ -130,7 +130,7 @@ state.
 
 - [x] Rate limit review (D-023: in-memory for one instance; user-keyed checkout/admin; `TRUST_PROXY` to set at deploy) — [ ] Redis store when scaling out
 - [x] Dependency audit (prod: clean; dev: 1 moderate esbuild via drizzle-kit, dev-server only), CORS exposed-headers fix — [ ] upload validation review
-- [ ] Accessibility pass (keyboard, focus, contrast, labels)
+- [x] Accessibility pass (contrast measured against tokens: faded text ≥75%, small gold text gold-700; field descriptions; labelled action columns; duplicate links out of tab order) — [ ] screen-reader run on a real device
 - [x] Query/index review (migration 0004: wastage/QC by batch, batches by status+completed_at; others already covered)
 - [ ] Split vendor chunks (main bundle ≈ 250 kB gzip; admin is already lazy-loaded)
 
