@@ -7,6 +7,8 @@ import { accountRouter } from './modules/account/account.routes.js';
 import { adminCatalogRouter } from './modules/catalog/catalog.admin.routes.js';
 import { publicCatalogRouter } from './modules/catalog/catalog.public.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { adminOrdersRouter } from './modules/orders/admin-orders.routes.js';
+import { productionRouter } from './modules/production/production.routes.js';
 import { formulasRouter } from './modules/formulas/formulas.routes.js';
 import { inventoryRouter } from './modules/inventory/inventory.routes.js';
 import { adminSettingsRouter, publicSettingsRouter } from './modules/settings/settings.routes.js';
@@ -34,6 +36,8 @@ export function apiRouter(): Router {
   admin.use('/settings', adminSettingsRouter);
   admin.use(inventoryRouter);
   admin.use(formulasRouter);
+  admin.use('/orders', adminOrdersRouter);
+  admin.use('/production-batches', productionRouter);
   v1.use('/admin', admin);
 
   return v1;
