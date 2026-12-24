@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: khas
+          POSTGRES_PASSWORD: khas
+          POSTGRES_DB: khas_test
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U khas -d khas_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      NODE_ENV: test
+      LOG_LEVEL: silent
+      DATABASE_URL: postgres://khas:khas@localhost:5433/khas_test
+      SUPABASE_JWT_SECRET: ci-only-secret-0123456789abcdef
+      RATE_LIMIT_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Apply migrations
+        run: pnpm --filter @khas/api db:migrate
+      - run: pnpm test
+      - run: pnpm build
+      - name: Dependency audit (non-blocking)
+        run: pnpm audit --prod || true
