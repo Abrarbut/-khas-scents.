@@ -13,7 +13,10 @@ export const SETTINGS_SCHEMAS = {
   currency: z.enum(['PKR']),
   'store.name': text(80).min(1),
   'contact.phone': text(30),
-  'contact.whatsapp': z.string().trim().regex(/^$|^\+?[0-9]{10,15}$/, 'Digits only, with country code e.g. 923001234567'),
+  'contact.whatsapp': z
+    .string()
+    .trim()
+    .regex(/^$|^\+?[0-9]{10,15}$/, 'Digits only, with country code e.g. 923001234567'),
   'contact.email': z.union([z.literal(''), z.email()]),
   'contact.address': text(300),
   'social.instagram': optionalUrl,

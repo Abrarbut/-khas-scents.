@@ -21,7 +21,10 @@ describe('business settings', () => {
     const res = await request(app)
       .patch('/api/v1/admin/settings')
       .set(admin.auth)
-      .send({ 'contact.whatsapp': '923001234567', 'social.instagram': 'https://instagram.com/khasscents' });
+      .send({
+        'contact.whatsapp': '923001234567',
+        'social.instagram': 'https://instagram.com/khasscents',
+      });
     expect(res.status).toBe(200);
     const pub = await request(app).get('/api/v1/settings');
     expect(pub.body.data['contact.whatsapp']).toBe('923001234567');
@@ -29,16 +32,32 @@ describe('business settings', () => {
 
   it('rejects unknown keys and invalid values', async () => {
     const admin = await createUser(['admin']);
-    const unknown = await request(app).patch('/api/v1/admin/settings').set(admin.auth).send({ 'inventory.allowNegative': true });
+    const unknown = await request(app)
+      .patch('/api/v1/admin/settings')
+      .set(admin.auth)
+      .send({ 'inventory.allowNegative': true });
     expect(unknown.status).toBe(400);
-    const bad = await request(app).patch('/api/v1/admin/settings').set(admin.auth).send({ 'social.facebook': 'javascript:alert(1)' });
+    const bad = await request(app)
+      .patch('/api/v1/admin/settings')
+      .set(admin.auth)
+      .send({ 'social.facebook': 'javascript:alert(1)' });
     expect(bad.status).toBe(400);
-    const empty = await request(app).patch('/api/v1/admin/settings').set(admin.auth).send({ 'payments.enabled': [] });
+    const empty = await request(app)
+      .patch('/api/v1/admin/settings')
+      .set(admin.auth)
+      .send({ 'payments.enabled': [] });
     expect(empty.status).toBe(400);
   });
 
   it('restricts settings to authorised staff', async () => {
     const staff = await createUser(['order_staff']);
-    expect((await request(app).patch('/api/v1/admin/settings').set(staff.auth).send({ 'store.name': 'X' })).status).toBe(403);
+    expect(
+      (
+        await request(app)
+          .patch('/api/v1/admin/settings')
+          .set(staff.auth)
+          .send({ 'store.name': 'X' })
+      ).status,
+    ).toBe(403);
   });
 });

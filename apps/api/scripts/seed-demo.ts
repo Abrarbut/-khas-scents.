@@ -5,16 +5,74 @@
  */
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '../src/database/client.js';
-import { categories, perfumeCategories, perfumes, perfumeVariants } from '../src/database/schema/index.js';
+import {
+  categories,
+  perfumeCategories,
+  perfumes,
+  perfumeVariants,
+} from '../src/database/schema/index.js';
 import { seedDefaults } from '../src/database/seed.js';
 
 const DEMO = [
-  { name: 'Demo Oud Noir', family: 'Woody', gender: 'men', cats: ['oud', 'mens'], top: ['saffron', 'bergamot'], mid: ['rose', 'oud'], base: ['amber', 'musk'], featured: true },
-  { name: 'Demo Rose Velvet', family: 'Floral', gender: 'women', cats: ['floral', 'womens'], top: ['pink pepper'], mid: ['damask rose', 'peony'], base: ['vanilla'], featured: true, newArrival: true },
-  { name: 'Demo Citrus Breeze', family: 'Fresh', gender: 'unisex', cats: ['fresh', 'unisex'], top: ['lemon', 'neroli'], mid: ['jasmine'], base: ['cedarwood'], newArrival: true },
-  { name: 'Demo Amber Sultan', family: 'Oriental', gender: 'unisex', cats: ['oriental', 'unisex'], top: ['cardamom'], mid: ['incense'], base: ['amber', 'tonka'], featured: true },
-  { name: 'Demo Vetiver Grove', family: 'Woody', gender: 'men', cats: ['woody', 'mens'], top: ['grapefruit'], mid: ['vetiver'], base: ['sandalwood'] },
-  { name: 'Demo Musk Blanc', family: 'Musky', gender: 'women', cats: ['womens'], top: ['pear'], mid: ['white musk'], base: ['cashmere wood'] },
+  {
+    name: 'Demo Oud Noir',
+    family: 'Woody',
+    gender: 'men',
+    cats: ['oud', 'mens'],
+    top: ['saffron', 'bergamot'],
+    mid: ['rose', 'oud'],
+    base: ['amber', 'musk'],
+    featured: true,
+  },
+  {
+    name: 'Demo Rose Velvet',
+    family: 'Floral',
+    gender: 'women',
+    cats: ['floral', 'womens'],
+    top: ['pink pepper'],
+    mid: ['damask rose', 'peony'],
+    base: ['vanilla'],
+    featured: true,
+    newArrival: true,
+  },
+  {
+    name: 'Demo Citrus Breeze',
+    family: 'Fresh',
+    gender: 'unisex',
+    cats: ['fresh', 'unisex'],
+    top: ['lemon', 'neroli'],
+    mid: ['jasmine'],
+    base: ['cedarwood'],
+    newArrival: true,
+  },
+  {
+    name: 'Demo Amber Sultan',
+    family: 'Oriental',
+    gender: 'unisex',
+    cats: ['oriental', 'unisex'],
+    top: ['cardamom'],
+    mid: ['incense'],
+    base: ['amber', 'tonka'],
+    featured: true,
+  },
+  {
+    name: 'Demo Vetiver Grove',
+    family: 'Woody',
+    gender: 'men',
+    cats: ['woody', 'mens'],
+    top: ['grapefruit'],
+    mid: ['vetiver'],
+    base: ['sandalwood'],
+  },
+  {
+    name: 'Demo Musk Blanc',
+    family: 'Musky',
+    gender: 'women',
+    cats: ['womens'],
+    top: ['pear'],
+    mid: ['white musk'],
+    base: ['cashmere wood'],
+  },
 ] as const;
 
 const SIZES = [
@@ -27,12 +85,16 @@ const SIZES = [
 ];
 
 async function main() {
-  if (process.env.NODE_ENV === 'production') throw new Error('Refusing to seed demo data in production');
+  if (process.env.NODE_ENV === 'production')
+    throw new Error('Refusing to seed demo data in production');
   await seedDefaults();
   const cats = await db().select().from(categories);
   for (const [i, d] of DEMO.entries()) {
     const slug = d.name.toLowerCase().replace(/\s+/g, '-');
-    const [existing] = await db().select({ id: perfumes.id }).from(perfumes).where(eq(perfumes.slug, slug));
+    const [existing] = await db()
+      .select({ id: perfumes.id })
+      .from(perfumes)
+      .where(eq(perfumes.slug, slug));
     if (existing) continue;
     const [p] = await db()
       .insert(perfumes)
@@ -54,9 +116,14 @@ async function main() {
         popularityScore: 10 * (DEMO.length - i),
       })
       .returning();
-    await db().insert(perfumeVariants).values(SIZES.map((s, sortOrder) => ({ ...s, sortOrder, perfumeId: p!.id })));
+    await db()
+      .insert(perfumeVariants)
+      .values(SIZES.map((s, sortOrder) => ({ ...s, sortOrder, perfumeId: p!.id })));
     const ids = cats.filter((c) => (d.cats as readonly string[]).includes(c.slug)).map((c) => c.id);
-    if (ids.length) await db().insert(perfumeCategories).values(ids.map((categoryId) => ({ perfumeId: p!.id, categoryId })));
+    if (ids.length)
+      await db()
+        .insert(perfumeCategories)
+        .values(ids.map((categoryId) => ({ perfumeId: p!.id, categoryId })));
   }
   console.warn(`Demo catalogue ready (${DEMO.length} perfumes).`);
 }

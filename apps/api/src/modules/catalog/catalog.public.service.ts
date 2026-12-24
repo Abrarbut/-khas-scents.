@@ -13,7 +13,10 @@ import { offsetFor } from '../../lib/http.js';
 import { publicPerfumeDetail, publicPerfumeSummary } from './catalog.dto.js';
 
 const effectivePrice = sql`coalesce(${perfumeVariants.discountPrice}, ${perfumeVariants.price})`;
-const variantIsSellable = and(eq(perfumeVariants.isActive, true), isNull(perfumeVariants.archivedAt));
+const variantIsSellable = and(
+  eq(perfumeVariants.isActive, true),
+  isNull(perfumeVariants.archivedAt),
+);
 
 /** Correlated subquery: does this perfume have an active variant matching `extra`? */
 const hasVariant = (extra?: SQL) =>
@@ -24,7 +27,11 @@ const minPrice = sql<string>`(select min(${effectivePrice}) from ${perfumeVarian
 /** Escape LIKE wildcards in user input. */
 const likeTerm = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
-export const perfumeIsVisible = and(eq(perfumes.isActive, true), isNull(perfumes.archivedAt), hasVariant());
+export const perfumeIsVisible = and(
+  eq(perfumes.isActive, true),
+  isNull(perfumes.archivedAt),
+  hasVariant(),
+);
 
 export async function listPerfumes(q: CatalogQuery) {
   const conditions: (SQL | undefined)[] = [perfumeIsVisible];
@@ -135,7 +142,10 @@ export async function getPerfumeBySlug(slug: string) {
 
 /** Perfumes sharing a category (falls back to same gender), excluding the current one. */
 export async function relatedPerfumes(slug: string, limit = 4) {
-  const [p] = await db().select({ id: perfumes.id, gender: perfumes.gender }).from(perfumes).where(eq(perfumes.slug, slug));
+  const [p] = await db()
+    .select({ id: perfumes.id, gender: perfumes.gender })
+    .from(perfumes)
+    .where(eq(perfumes.slug, slug));
   if (!p) throw new NotFoundError('Perfume');
   const rows = await db()
     .select()
@@ -156,7 +166,12 @@ export async function relatedPerfumes(slug: string, limit = 4) {
 
 export async function listPublicCategories() {
   return db()
-    .select({ id: categories.id, name: categories.name, slug: categories.slug, description: categories.description })
+    .select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      description: categories.description,
+    })
     .from(categories)
     .where(eq(categories.isActive, true))
     .orderBy(asc(categories.sortOrder), asc(categories.name));

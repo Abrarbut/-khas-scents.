@@ -44,9 +44,14 @@ adminCatalogRouter.get('/perfumes', validate({ query: listQuery }), async (req, 
 adminCatalogRouter.get('/perfumes/:id', validate({ params: idParams }), async (req, res) => {
   ok(res, await svc.getPerfume(id(req)));
 });
-adminCatalogRouter.post('/perfumes', write, validate({ body: perfumeInputSchema }), async (req, res) => {
-  created(res, await svc.createPerfume(req, input<PerfumeInput>(req.valid.body)));
-});
+adminCatalogRouter.post(
+  '/perfumes',
+  write,
+  validate({ body: perfumeInputSchema }),
+  async (req, res) => {
+    created(res, await svc.createPerfume(req, input<PerfumeInput>(req.valid.body)));
+  },
+);
 adminCatalogRouter.patch(
   '/perfumes/:id',
   write,
@@ -55,12 +60,22 @@ adminCatalogRouter.patch(
     ok(res, await svc.updatePerfume(req, id(req), input<PerfumeUpdate>(req.valid.body)));
   },
 );
-adminCatalogRouter.post('/perfumes/:id/archive', write, validate({ params: idParams }), async (req, res) => {
-  ok(res, await svc.setPerfumeArchived(req, id(req), true));
-});
-adminCatalogRouter.post('/perfumes/:id/restore', write, validate({ params: idParams }), async (req, res) => {
-  ok(res, await svc.setPerfumeArchived(req, id(req), false));
-});
+adminCatalogRouter.post(
+  '/perfumes/:id/archive',
+  write,
+  validate({ params: idParams }),
+  async (req, res) => {
+    ok(res, await svc.setPerfumeArchived(req, id(req), true));
+  },
+);
+adminCatalogRouter.post(
+  '/perfumes/:id/restore',
+  write,
+  validate({ params: idParams }),
+  async (req, res) => {
+    ok(res, await svc.setPerfumeArchived(req, id(req), false));
+  },
+);
 
 // Variants (sizes)
 adminCatalogRouter.post(
@@ -79,9 +94,14 @@ adminCatalogRouter.patch(
     ok(res, await svc.updateVariant(req, id(req), input<VariantUpdate>(req.valid.body)));
   },
 );
-adminCatalogRouter.delete('/variants/:id', write, validate({ params: idParams }), async (req, res) => {
-  ok(res, await svc.archiveVariant(req, id(req)));
-});
+adminCatalogRouter.delete(
+  '/variants/:id',
+  write,
+  validate({ params: idParams }),
+  async (req, res) => {
+    ok(res, await svc.archiveVariant(req, id(req)));
+  },
+);
 
 // Images
 adminCatalogRouter.post(
@@ -105,7 +125,10 @@ adminCatalogRouter.post(
     await svc.getPerfume(id(req)); // 404 before uploading
     const stored = await uploadProductImage(id(req), body, mime);
     const altText = typeof req.query.alt === 'string' ? req.query.alt.slice(0, 200) : null;
-    created(res, await svc.addImage(req, id(req), { ...stored, altText, sortOrder: 0, isPrimary: false }));
+    created(
+      res,
+      await svc.addImage(req, id(req), { ...stored, altText, sortOrder: 0, isPrimary: false }),
+    );
   },
 );
 adminCatalogRouter.patch(
@@ -116,19 +139,29 @@ adminCatalogRouter.patch(
     ok(res, await svc.updateImage(req, id(req), input<Partial<ImageInput>>(req.valid.body)));
   },
 );
-adminCatalogRouter.delete('/images/:id', write, validate({ params: idParams }), async (req, res) => {
-  const image = await svc.deleteImage(req, id(req));
-  if (image.storagePath) await deleteStoredObject(image.storagePath);
-  ok(res, image);
-});
+adminCatalogRouter.delete(
+  '/images/:id',
+  write,
+  validate({ params: idParams }),
+  async (req, res) => {
+    const image = await svc.deleteImage(req, id(req));
+    if (image.storagePath) await deleteStoredObject(image.storagePath);
+    ok(res, image);
+  },
+);
 
 // Categories
 adminCatalogRouter.get('/categories', async (_req, res) => {
   ok(res, await svc.listCategories());
 });
-adminCatalogRouter.post('/categories', write, validate({ body: categoryInputSchema }), async (req, res) => {
-  created(res, await svc.createCategory(req, input<CategoryInput>(req.valid.body)));
-});
+adminCatalogRouter.post(
+  '/categories',
+  write,
+  validate({ body: categoryInputSchema }),
+  async (req, res) => {
+    created(res, await svc.createCategory(req, input<CategoryInput>(req.valid.body)));
+  },
+);
 adminCatalogRouter.patch(
   '/categories/:id',
   write,
@@ -137,19 +170,40 @@ adminCatalogRouter.patch(
     ok(res, await svc.updateCategory(req, id(req), input<Partial<CategoryInput>>(req.valid.body)));
   },
 );
-adminCatalogRouter.delete('/categories/:id', write, validate({ params: idParams }), async (req, res) => {
-  await svc.deleteCategory(req, id(req));
-  res.status(204).end();
-});
+adminCatalogRouter.delete(
+  '/categories/:id',
+  write,
+  validate({ params: idParams }),
+  async (req, res) => {
+    await svc.deleteCategory(req, id(req));
+    res.status(204).end();
+  },
+);
 
 // Size presets
 adminCatalogRouter.get('/size-presets', async (_req, res) => {
   ok(res, await svc.listSizePresets());
 });
-adminCatalogRouter.post('/size-presets', write, validate({ body: sizePresetInputSchema }), async (req, res) => {
-  created(res, await svc.createSizePreset(req, input<{ volumeMl: string; label: string; sortOrder: number }>(req.valid.body)));
-});
-adminCatalogRouter.delete('/size-presets/:id', write, validate({ params: idParams }), async (req, res) => {
-  await svc.deleteSizePreset(req, id(req));
-  res.status(204).end();
-});
+adminCatalogRouter.post(
+  '/size-presets',
+  write,
+  validate({ body: sizePresetInputSchema }),
+  async (req, res) => {
+    created(
+      res,
+      await svc.createSizePreset(
+        req,
+        input<{ volumeMl: string; label: string; sortOrder: number }>(req.valid.body),
+      ),
+    );
+  },
+);
+adminCatalogRouter.delete(
+  '/size-presets/:id',
+  write,
+  validate({ params: idParams }),
+  async (req, res) => {
+    await svc.deleteSizePreset(req, id(req));
+    res.status(204).end();
+  },
+);

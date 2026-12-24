@@ -11,18 +11,28 @@ const searchQuery = catalogQuerySchema.extend({ q: z.string().trim().min(1).max(
 
 export const publicCatalogRouter = Router();
 
-publicCatalogRouter.get('/perfumes', rateLimits.public(), validate({ query: catalogQuerySchema }), async (req, res) => {
-  const q = input<CatalogQuery>(req.valid.query);
-  const { data, total } = await catalog.listPerfumes(q);
-  res.set('Cache-Control', 'public, max-age=30');
-  paged(res, data, { page: q.page, pageSize: q.pageSize, total });
-});
+publicCatalogRouter.get(
+  '/perfumes',
+  rateLimits.public(),
+  validate({ query: catalogQuerySchema }),
+  async (req, res) => {
+    const q = input<CatalogQuery>(req.valid.query);
+    const { data, total } = await catalog.listPerfumes(q);
+    res.set('Cache-Control', 'public, max-age=30');
+    paged(res, data, { page: q.page, pageSize: q.pageSize, total });
+  },
+);
 
-publicCatalogRouter.get('/perfumes/:slug', rateLimits.public(), validate({ params: slugParams }), async (req, res) => {
-  const { slug } = input<{ slug: string }>(req.valid.params);
-  res.set('Cache-Control', 'public, max-age=30');
-  ok(res, await catalog.getPerfumeBySlug(slug));
-});
+publicCatalogRouter.get(
+  '/perfumes/:slug',
+  rateLimits.public(),
+  validate({ params: slugParams }),
+  async (req, res) => {
+    const { slug } = input<{ slug: string }>(req.valid.params);
+    res.set('Cache-Control', 'public, max-age=30');
+    ok(res, await catalog.getPerfumeBySlug(slug));
+  },
+);
 
 publicCatalogRouter.get(
   '/perfumes/:slug/related',
@@ -34,11 +44,16 @@ publicCatalogRouter.get(
   },
 );
 
-publicCatalogRouter.get('/search', rateLimits.search(), validate({ query: searchQuery }), async (req, res) => {
-  const q = input<CatalogQuery>(req.valid.query);
-  const { data, total } = await catalog.listPerfumes(q);
-  paged(res, data, { page: q.page, pageSize: q.pageSize, total });
-});
+publicCatalogRouter.get(
+  '/search',
+  rateLimits.search(),
+  validate({ query: searchQuery }),
+  async (req, res) => {
+    const q = input<CatalogQuery>(req.valid.query);
+    const { data, total } = await catalog.listPerfumes(q);
+    paged(res, data, { page: q.page, pageSize: q.pageSize, total });
+  },
+);
 
 publicCatalogRouter.get('/categories', rateLimits.public(), async (_req, res) => {
   res.set('Cache-Control', 'public, max-age=60');

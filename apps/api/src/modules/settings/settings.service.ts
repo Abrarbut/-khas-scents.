@@ -5,7 +5,12 @@ import { DEFAULT_SETTINGS } from '../../database/seed.js';
 import { businessSettings } from '../../database/schema/index.js';
 import { ValidationError } from '../../lib/errors.js';
 import { audit } from '../audit/audit.service.js';
-import { PUBLIC_SETTING_KEYS, SETTINGS_SCHEMAS, type SettingKey, type Settings } from './settings.schema.js';
+import {
+  PUBLIC_SETTING_KEYS,
+  SETTINGS_SCHEMAS,
+  type SettingKey,
+  type Settings,
+} from './settings.schema.js';
 
 /** All settings, falling back to defaults for keys never saved. */
 export async function getSettings(ex: Executor = db()): Promise<Settings> {
@@ -19,7 +24,10 @@ export async function getSettings(ex: Executor = db()): Promise<Settings> {
   return merged as Settings;
 }
 
-export async function getSetting<K extends SettingKey>(key: K, ex: Executor = db()): Promise<Settings[K]> {
+export async function getSetting<K extends SettingKey>(
+  key: K,
+  ex: Executor = db(),
+): Promise<Settings[K]> {
   return (await getSettings(ex))[key];
 }
 
@@ -40,13 +48,24 @@ export async function updateSettings(req: Request, patch: Record<string, unknown
     }
     const r = schema.safeParse(value);
     if (r.success) valid.push([key as SettingKey, r.data]);
-    else issues.push(...r.error.issues.map((i) => ({ path: [key, ...i.path].join('.'), message: i.message })));
+    else
+      issues.push(
+        ...r.error.issues.map((i) => ({ path: [key, ...i.path].join('.'), message: i.message })),
+      );
   }
   if (issues.length) throw new ValidationError('Invalid settings', issues);
   if (!valid.length) throw new ValidationError('Nothing to update');
 
   await db().transaction(async (tx) => {
-    const before = await tx.select().from(businessSettings).where(inArray(businessSettings.key, valid.map(([k]) => k)));
+    const before = await tx
+      .select()
+      .from(businessSettings)
+      .where(
+        inArray(
+          businessSettings.key,
+          valid.map(([k]) => k),
+        ),
+      );
     for (const [key, value] of valid) {
       await tx
         .insert(businessSettings)

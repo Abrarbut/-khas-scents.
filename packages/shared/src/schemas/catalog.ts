@@ -53,7 +53,9 @@ export const perfumeInputSchema = z.object({
 export type PerfumeInput = z.infer<typeof perfumeInputSchema>;
 
 /** Updates require the current `version` (optimistic locking). */
-export const perfumeUpdateSchema = perfumeInputSchema.partial().extend({ version: z.number().int().positive() });
+export const perfumeUpdateSchema = perfumeInputSchema
+  .partial()
+  .extend({ version: z.number().int().positive() });
 export type PerfumeUpdate = z.infer<typeof perfumeUpdateSchema>;
 
 const variantBase = z.object({
@@ -69,14 +71,21 @@ const variantBase = z.object({
 
 const variantRules = <T extends z.ZodType<Partial<z.infer<typeof variantBase>>>>(schema: T) =>
   schema
-    .refine((v) => v.discountPrice == null || v.price == null || Number(v.discountPrice) < Number(v.price), {
-      path: ['discountPrice'],
-      message: 'Discount price must be lower than the price',
-    })
-    .refine((v) => v.maxOrderQty == null || v.minOrderQty == null || v.maxOrderQty >= v.minOrderQty, {
-      path: ['maxOrderQty'],
-      message: 'Maximum must be at least the minimum',
-    });
+    .refine(
+      (v) =>
+        v.discountPrice == null || v.price == null || Number(v.discountPrice) < Number(v.price),
+      {
+        path: ['discountPrice'],
+        message: 'Discount price must be lower than the price',
+      },
+    )
+    .refine(
+      (v) => v.maxOrderQty == null || v.minOrderQty == null || v.maxOrderQty >= v.minOrderQty,
+      {
+        path: ['maxOrderQty'],
+        message: 'Maximum must be at least the minimum',
+      },
+    );
 
 export const variantInputSchema = variantRules(variantBase);
 export type VariantInput = z.infer<typeof variantInputSchema>;

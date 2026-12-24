@@ -26,7 +26,12 @@ import { audit } from '../audit/audit.service.js';
 
 // ---------------------------------------------------------------- slugs
 
-async function uniqueSlug(ex: Executor, table: typeof perfumes | typeof categories, base: string, excludeId?: string) {
+async function uniqueSlug(
+  ex: Executor,
+  table: typeof perfumes | typeof categories,
+  base: string,
+  excludeId?: string,
+) {
   const root = slugify(base) || 'item';
   for (let i = 1; i < 100; i++) {
     const candidate = i === 1 ? root : `${root}-${i}`;
@@ -47,10 +52,13 @@ export interface AdminPerfumeQuery {
 
 export async function listPerfumes(q: AdminPerfumeQuery) {
   const conds = [];
-  if (q.search) conds.push(or(ilike(perfumes.name, `%${q.search}%`), ilike(perfumes.slug, `%${q.search}%`)));
+  if (q.search)
+    conds.push(or(ilike(perfumes.name, `%${q.search}%`), ilike(perfumes.slug, `%${q.search}%`)));
   if (q.status === 'archived') conds.push(isNotNull(perfumes.archivedAt));
-  else if (q.status === 'active') conds.push(and(isNull(perfumes.archivedAt), eq(perfumes.isActive, true)));
-  else if (q.status === 'inactive') conds.push(and(isNull(perfumes.archivedAt), eq(perfumes.isActive, false)));
+  else if (q.status === 'active')
+    conds.push(and(isNull(perfumes.archivedAt), eq(perfumes.isActive, true)));
+  else if (q.status === 'inactive')
+    conds.push(and(isNull(perfumes.archivedAt), eq(perfumes.isActive, false)));
   else if (q.status !== 'all') conds.push(isNull(perfumes.archivedAt));
   const where = conds.length ? and(...conds) : undefined;
 
@@ -59,7 +67,9 @@ export async function listPerfumes(q: AdminPerfumeQuery) {
       .select({
         perfume: perfumes,
         variantCount: sql<number>`(select count(*)::int from ${perfumeVariants} where ${perfumeVariants.perfumeId} = ${perfumes.id} and ${perfumeVariants.archivedAt} is null)`,
-        image: sql<string | null>`(select url from ${perfumeImages} where ${perfumeImages.perfumeId} = ${perfumes.id} order by is_primary desc, sort_order limit 1)`,
+        image: sql<
+          string | null
+        >`(select url from ${perfumeImages} where ${perfumeImages.perfumeId} = ${perfumes.id} order by is_primary desc, sort_order limit 1)`,
       })
       .from(perfumes)
       .where(where)
@@ -83,8 +93,15 @@ export async function getPerfume(id: string) {
       .from(perfumeVariants)
       .where(and(eq(perfumeVariants.perfumeId, id), isNull(perfumeVariants.archivedAt)))
       .orderBy(asc(perfumeVariants.sortOrder), asc(perfumeVariants.volumeMl)),
-    db().select().from(perfumeImages).where(eq(perfumeImages.perfumeId, id)).orderBy(asc(perfumeImages.sortOrder)),
-    db().select({ categoryId: perfumeCategories.categoryId }).from(perfumeCategories).where(eq(perfumeCategories.perfumeId, id)),
+    db()
+      .select()
+      .from(perfumeImages)
+      .where(eq(perfumeImages.perfumeId, id))
+      .orderBy(asc(perfumeImages.sortOrder)),
+    db()
+      .select({ categoryId: perfumeCategories.categoryId })
+      .from(perfumeCategories)
+      .where(eq(perfumeCategories.perfumeId, id)),
   ]);
   return { ...p, variants, images, categoryIds: cats.map((c) => c.categoryId) };
 }
@@ -92,12 +109,18 @@ export async function getPerfume(id: string) {
 async function setCategories(ex: Executor, perfumeId: string, categoryIds: string[]) {
   const unique = [...new Set(categoryIds)];
   if (unique.length) {
-    const found = await ex.select({ id: categories.id }).from(categories).where(inArray(categories.id, unique));
-    if (found.length !== unique.length) throw new ValidationError('One or more categories do not exist');
+    const found = await ex
+      .select({ id: categories.id })
+      .from(categories)
+      .where(inArray(categories.id, unique));
+    if (found.length !== unique.length)
+      throw new ValidationError('One or more categories do not exist');
   }
   await ex.delete(perfumeCategories).where(eq(perfumeCategories.perfumeId, perfumeId));
   if (unique.length) {
-    await ex.insert(perfumeCategories).values(unique.map((categoryId) => ({ perfumeId, categoryId })));
+    await ex
+      .insert(perfumeCategories)
+      .values(unique.map((categoryId) => ({ perfumeId, categoryId })));
   }
 }
 
@@ -109,7 +132,12 @@ export async function createPerfume(req: Request, input: PerfumeInput) {
       .values({ ...fields, slug: await uniqueSlug(tx, perfumes, slug ?? input.name) })
       .returning();
     await setCategories(tx, row!.id, categoryIds);
-    await audit(tx, req, { action: 'perfume.create', entityType: 'perfume', entityId: row!.id, after: row });
+    await audit(tx, req, {
+      action: 'perfume.create',
+      entityType: 'perfume',
+      entityId: row!.id,
+      after: row,
+    });
     return row!.id;
   });
   return getPerfume(id);
@@ -131,7 +159,13 @@ export async function updatePerfume(req: Request, id: string, input: PerfumeUpda
       .returning();
     const after = assertUpdated(rows, 'Perfume');
     if (categoryIds) await setCategories(tx, id, categoryIds);
-    await audit(tx, req, { action: 'perfume.update', entityType: 'perfume', entityId: id, before, after });
+    await audit(tx, req, {
+      action: 'perfume.update',
+      entityType: 'perfume',
+      entityId: id,
+      before,
+      after,
+    });
   });
   return getPerfume(id);
 }
@@ -160,16 +194,30 @@ export async function setPerfumeArchived(req: Request, id: string, archived: boo
 
 // ---------------------------------------------------------------- variants
 
-function assertVariantRules(v: { price: string; discountPrice: string | null; minOrderQty: number; maxOrderQty: number | null }) {
+function assertVariantRules(v: {
+  price: string;
+  discountPrice: string | null;
+  minOrderQty: number;
+  maxOrderQty: number | null;
+}) {
   if (v.discountPrice != null && dec(v.discountPrice).gte(v.price)) {
-    throw new ValidationError('Discount price must be lower than the price', [{ path: 'discountPrice' }]);
+    throw new ValidationError('Discount price must be lower than the price', [
+      { path: 'discountPrice' },
+    ]);
   }
   if (v.maxOrderQty != null && v.maxOrderQty < v.minOrderQty) {
-    throw new ValidationError('Maximum order quantity must be at least the minimum', [{ path: 'maxOrderQty' }]);
+    throw new ValidationError('Maximum order quantity must be at least the minimum', [
+      { path: 'maxOrderQty' },
+    ]);
   }
 }
 
-async function assertNoDuplicateSize(ex: Executor, perfumeId: string, volumeMl: string, excludeId?: string) {
+async function assertNoDuplicateSize(
+  ex: Executor,
+  perfumeId: string,
+  volumeMl: string,
+  excludeId?: string,
+) {
   const rows = await ex
     .select({ id: perfumeVariants.id })
     .from(perfumeVariants)
@@ -180,18 +228,34 @@ async function assertNoDuplicateSize(ex: Executor, perfumeId: string, volumeMl: 
         isNull(perfumeVariants.archivedAt),
       ),
     );
-  if (rows.some((r) => r.id !== excludeId)) throw new ConflictError(`A ${volumeMl}ml size already exists for this perfume`);
+  if (rows.some((r) => r.id !== excludeId))
+    throw new ConflictError(`A ${volumeMl}ml size already exists for this perfume`);
 }
 
 export async function createVariant(req: Request, perfumeId: string, input: VariantInput) {
   return db().transaction(async (tx) => {
-    const [p] = await tx.select({ id: perfumes.id }).from(perfumes).where(eq(perfumes.id, perfumeId));
+    const [p] = await tx
+      .select({ id: perfumes.id })
+      .from(perfumes)
+      .where(eq(perfumes.id, perfumeId));
     if (!p) throw new NotFoundError('Perfume');
-    const values = { ...input, discountPrice: input.discountPrice ?? null, maxOrderQty: input.maxOrderQty ?? null };
+    const values = {
+      ...input,
+      discountPrice: input.discountPrice ?? null,
+      maxOrderQty: input.maxOrderQty ?? null,
+    };
     assertVariantRules(values);
     await assertNoDuplicateSize(tx, perfumeId, input.volumeMl);
-    const [row] = await tx.insert(perfumeVariants).values({ ...values, perfumeId }).returning();
-    await audit(tx, req, { action: 'variant.create', entityType: 'variant', entityId: row!.id, after: row });
+    const [row] = await tx
+      .insert(perfumeVariants)
+      .values({ ...values, perfumeId })
+      .returning();
+    await audit(tx, req, {
+      action: 'variant.create',
+      entityType: 'variant',
+      entityId: row!.id,
+      after: row,
+    });
     return row!;
   });
 }
@@ -203,7 +267,8 @@ export async function updateVariant(req: Request, id: string, input: VariantUpda
     const { version, ...fields } = input;
     const merged = {
       price: fields.price ?? before.price,
-      discountPrice: fields.discountPrice === undefined ? before.discountPrice : fields.discountPrice,
+      discountPrice:
+        fields.discountPrice === undefined ? before.discountPrice : fields.discountPrice,
       minOrderQty: fields.minOrderQty ?? before.minOrderQty,
       maxOrderQty: fields.maxOrderQty === undefined ? before.maxOrderQty : fields.maxOrderQty,
     };
@@ -216,7 +281,13 @@ export async function updateVariant(req: Request, id: string, input: VariantUpda
       .where(and(eq(perfumeVariants.id, id), eq(perfumeVariants.version, version)))
       .returning();
     const after = assertUpdated(rows, 'Variant');
-    await audit(tx, req, { action: 'variant.update', entityType: 'variant', entityId: id, before, after });
+    await audit(tx, req, {
+      action: 'variant.update',
+      entityType: 'variant',
+      entityId: id,
+      before,
+      after,
+    });
     return after;
   });
 }
@@ -225,7 +296,11 @@ export async function archiveVariant(req: Request, id: string) {
   return db().transaction(async (tx) => {
     const rows = await tx
       .update(perfumeVariants)
-      .set({ archivedAt: new Date(), isActive: false, version: sql`${perfumeVariants.version} + 1` })
+      .set({
+        archivedAt: new Date(),
+        isActive: false,
+        version: sql`${perfumeVariants.version} + 1`,
+      })
       .where(and(eq(perfumeVariants.id, id), isNull(perfumeVariants.archivedAt)))
       .returning();
     if (!rows[0]) throw new NotFoundError('Variant');
@@ -238,14 +313,32 @@ export async function archiveVariant(req: Request, id: string) {
 
 export async function addImage(req: Request, perfumeId: string, input: ImageInput) {
   return db().transaction(async (tx) => {
-    const [p] = await tx.select({ id: perfumes.id }).from(perfumes).where(eq(perfumes.id, perfumeId));
+    const [p] = await tx
+      .select({ id: perfumes.id })
+      .from(perfumes)
+      .where(eq(perfumes.id, perfumeId));
     if (!p) throw new NotFoundError('Perfume');
-    const [{ n }] = (await tx.select({ n: count() }).from(perfumeImages).where(eq(perfumeImages.perfumeId, perfumeId))) as [{ n: number }];
+    const [{ n }] = (await tx
+      .select({ n: count() })
+      .from(perfumeImages)
+      .where(eq(perfumeImages.perfumeId, perfumeId))) as [{ n: number }];
     if (n >= 12) throw new ConflictError('A perfume can have at most 12 images');
     const isPrimary = input.isPrimary || n === 0;
-    if (isPrimary) await tx.update(perfumeImages).set({ isPrimary: false }).where(eq(perfumeImages.perfumeId, perfumeId));
-    const [row] = await tx.insert(perfumeImages).values({ ...input, perfumeId, isPrimary }).returning();
-    await audit(tx, req, { action: 'image.add', entityType: 'perfume', entityId: perfumeId, after: row });
+    if (isPrimary)
+      await tx
+        .update(perfumeImages)
+        .set({ isPrimary: false })
+        .where(eq(perfumeImages.perfumeId, perfumeId));
+    const [row] = await tx
+      .insert(perfumeImages)
+      .values({ ...input, perfumeId, isPrimary })
+      .returning();
+    await audit(tx, req, {
+      action: 'image.add',
+      entityType: 'perfume',
+      entityId: perfumeId,
+      after: row,
+    });
     return row!;
   });
 }
@@ -255,10 +348,22 @@ export async function updateImage(req: Request, id: string, input: Partial<Image
     const [img] = await tx.select().from(perfumeImages).where(eq(perfumeImages.id, id));
     if (!img) throw new NotFoundError('Image');
     if (input.isPrimary) {
-      await tx.update(perfumeImages).set({ isPrimary: false }).where(eq(perfumeImages.perfumeId, img.perfumeId));
+      await tx
+        .update(perfumeImages)
+        .set({ isPrimary: false })
+        .where(eq(perfumeImages.perfumeId, img.perfumeId));
     }
-    const [row] = await tx.update(perfumeImages).set(input).where(eq(perfumeImages.id, id)).returning();
-    await audit(tx, req, { action: 'image.update', entityType: 'perfume', entityId: img.perfumeId, after: row });
+    const [row] = await tx
+      .update(perfumeImages)
+      .set(input)
+      .where(eq(perfumeImages.id, id))
+      .returning();
+    await audit(tx, req, {
+      action: 'image.update',
+      entityType: 'perfume',
+      entityId: img.perfumeId,
+      after: row,
+    });
     return row!;
   });
 }
@@ -274,9 +379,18 @@ export async function deleteImage(req: Request, id: string) {
         .where(eq(perfumeImages.perfumeId, img.perfumeId))
         .orderBy(asc(perfumeImages.sortOrder))
         .limit(1);
-      if (next) await tx.update(perfumeImages).set({ isPrimary: true }).where(eq(perfumeImages.id, next.id));
+      if (next)
+        await tx
+          .update(perfumeImages)
+          .set({ isPrimary: true })
+          .where(eq(perfumeImages.id, next.id));
     }
-    await audit(tx, req, { action: 'image.delete', entityType: 'perfume', entityId: img.perfumeId, before: img });
+    await audit(tx, req, {
+      action: 'image.delete',
+      entityType: 'perfume',
+      entityId: img.perfumeId,
+      before: img,
+    });
     return img;
   });
 }
@@ -301,7 +415,12 @@ export async function createCategory(req: Request, input: CategoryInput) {
       .insert(categories)
       .values({ ...fields, slug: await uniqueSlug(tx, categories, slug ?? input.name) })
       .returning();
-    await audit(tx, req, { action: 'category.create', entityType: 'category', entityId: row!.id, after: row });
+    await audit(tx, req, {
+      action: 'category.create',
+      entityType: 'category',
+      entityId: row!.id,
+      after: row,
+    });
     return row!;
   });
 }
@@ -315,7 +434,12 @@ export async function updateCategory(req: Request, id: string, input: Partial<Ca
       .where(eq(categories.id, id))
       .returning();
     if (!row) throw new NotFoundError('Category');
-    await audit(tx, req, { action: 'category.update', entityType: 'category', entityId: id, after: row });
+    await audit(tx, req, {
+      action: 'category.update',
+      entityType: 'category',
+      entityId: id,
+      after: row,
+    });
     return row;
   });
 }
@@ -323,11 +447,19 @@ export async function updateCategory(req: Request, id: string, input: Partial<Ca
 /** Categories are deactivated, not deleted, when perfumes still use them. */
 export async function deleteCategory(req: Request, id: string) {
   return db().transaction(async (tx) => {
-    const [{ n }] = (await tx.select({ n: count() }).from(perfumeCategories).where(eq(perfumeCategories.categoryId, id))) as [{ n: number }];
+    const [{ n }] = (await tx
+      .select({ n: count() })
+      .from(perfumeCategories)
+      .where(eq(perfumeCategories.categoryId, id))) as [{ n: number }];
     if (n > 0) throw new ConflictError('Category is used by perfumes; deactivate it instead');
     const [row] = await tx.delete(categories).where(eq(categories.id, id)).returning();
     if (!row) throw new NotFoundError('Category');
-    await audit(tx, req, { action: 'category.delete', entityType: 'category', entityId: id, before: row });
+    await audit(tx, req, {
+      action: 'category.delete',
+      entityType: 'category',
+      entityId: id,
+      before: row,
+    });
   });
 }
 
@@ -336,10 +468,18 @@ export async function deleteCategory(req: Request, id: string) {
 export const listSizePresets = () =>
   db().select().from(sizePresets).orderBy(asc(sizePresets.sortOrder), asc(sizePresets.volumeMl));
 
-export async function createSizePreset(req: Request, input: { volumeMl: string; label: string; sortOrder: number }) {
+export async function createSizePreset(
+  req: Request,
+  input: { volumeMl: string; label: string; sortOrder: number },
+) {
   return db().transaction(async (tx) => {
     const [row] = await tx.insert(sizePresets).values(input).returning();
-    await audit(tx, req, { action: 'size_preset.create', entityType: 'size_preset', entityId: row!.id, after: row });
+    await audit(tx, req, {
+      action: 'size_preset.create',
+      entityType: 'size_preset',
+      entityId: row!.id,
+      after: row,
+    });
     return row!;
   });
 }
@@ -348,6 +488,11 @@ export async function deleteSizePreset(req: Request, id: string) {
   return db().transaction(async (tx) => {
     const [row] = await tx.delete(sizePresets).where(eq(sizePresets.id, id)).returning();
     if (!row) throw new NotFoundError('Size preset');
-    await audit(tx, req, { action: 'size_preset.delete', entityType: 'size_preset', entityId: id, before: row });
+    await audit(tx, req, {
+      action: 'size_preset.delete',
+      entityType: 'size_preset',
+      entityId: id,
+      before: row,
+    });
   });
 }

@@ -46,7 +46,12 @@ export function publicPerfumeSummary(p: Perfume, variants: Variant[], images: Im
   };
 }
 
-export function publicPerfumeDetail(p: Perfume, variants: Variant[], images: Image[], categories: { name: string; slug: string }[]) {
+export function publicPerfumeDetail(
+  p: Perfume,
+  variants: Variant[],
+  images: Image[],
+  categories: { name: string; slug: string }[],
+) {
   return {
     ...publicPerfumeSummary(p, variants, images),
     description: p.description,

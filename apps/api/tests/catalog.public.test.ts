@@ -18,7 +18,9 @@ describe('public catalogue', () => {
     await makePerfume({ name: 'Inactive', isActive: false });
     await makePerfume({ name: 'Archived', archivedAt: new Date() });
     await makePerfume({ name: 'No sizes' }, []);
-    await makePerfume({ name: 'Only disabled size' }, [{ volumeMl: '30', label: 'R', price: '900', isActive: false }]);
+    await makePerfume({ name: 'Only disabled size' }, [
+      { volumeMl: '30', label: 'R', price: '900', isActive: false },
+    ]);
 
     const res = await request(app).get('/api/v1/perfumes');
     expect(res.status).toBe(200);
@@ -45,7 +47,9 @@ describe('public catalogue', () => {
 
   it('sorts by lowest effective price, including discounts', async () => {
     await makePerfume({ name: 'Mid' }, [{ volumeMl: '50', label: 'M', price: '2000' }]);
-    await makePerfume({ name: 'Cheap via discount' }, [{ volumeMl: '50', label: 'M', price: '3000', discountPrice: '900' }]);
+    await makePerfume({ name: 'Cheap via discount' }, [
+      { volumeMl: '50', label: 'M', price: '3000', discountPrice: '900' },
+    ]);
     await makePerfume({ name: 'Pricey' }, [{ volumeMl: '50', label: 'M', price: '5000' }]);
     const asc = await request(app).get('/api/v1/perfumes?sort=price_asc');
     expect(names(asc.body)).toEqual(['Cheap via discount', 'Mid', 'Pricey']);
@@ -56,12 +60,21 @@ describe('public catalogue', () => {
 
   it('filters by price range, size, category, gender and flags', async () => {
     const oud = await makeCategory({ name: 'Oud', slug: 'oud' });
-    await makePerfume({ name: 'Oud Noir', gender: 'men', isFeatured: true }, [{ volumeMl: '40', label: 'Custom', price: '1250' }], {
-      categoryIds: [oud.id],
-    });
-    await makePerfume({ name: 'Rose', gender: 'women', isNewArrival: true }, [{ volumeMl: '100', label: 'L', price: '2800' }]);
+    await makePerfume(
+      { name: 'Oud Noir', gender: 'men', isFeatured: true },
+      [{ volumeMl: '40', label: 'Custom', price: '1250' }],
+      {
+        categoryIds: [oud.id],
+      },
+    );
+    await makePerfume({ name: 'Rose', gender: 'women', isNewArrival: true }, [
+      { volumeMl: '100', label: 'L', price: '2800' },
+    ]);
 
-    const q = (s: string) => request(app).get(`/api/v1/perfumes?${s}`).then((r) => names(r.body));
+    const q = (s: string) =>
+      request(app)
+        .get(`/api/v1/perfumes?${s}`)
+        .then((r) => names(r.body));
     expect(await q('minPrice=1000&maxPrice=1500')).toEqual(['Oud Noir']);
     expect(await q('sizeMl=40')).toEqual(['Oud Noir']);
     expect(await q('category=oud')).toEqual(['Oud Noir']);
@@ -73,17 +86,22 @@ describe('public catalogue', () => {
   it('searches by name and fragrance notes, escaping wildcards', async () => {
     await makePerfume({ name: 'Amber Night', baseNotes: ['vanilla', 'amber'] });
     await makePerfume({ name: 'Citrus Day', topNotes: ['bergamot'] });
-    expect(names((await request(app).get('/api/v1/search?q=bergamot')).body)).toEqual(['Citrus Day']);
+    expect(names((await request(app).get('/api/v1/search?q=bergamot')).body)).toEqual([
+      'Citrus Day',
+    ]);
     expect(names((await request(app).get('/api/v1/search?q=amber')).body)).toEqual(['Amber Night']);
     expect((await request(app).get('/api/v1/search?q=%25')).body.data).toEqual([]);
     expect((await request(app).get('/api/v1/search')).status).toBe(400);
   });
 
   it('returns detail with only sellable variants', async () => {
-    const { perfume } = await makePerfume({ name: 'Detail', slug: 'detail', topNotes: ['saffron'] }, [
-      { volumeMl: '10', label: 'Small', price: '450' },
-      { volumeMl: '100', label: 'Large', price: '2800', isActive: false },
-    ]);
+    const { perfume } = await makePerfume(
+      { name: 'Detail', slug: 'detail', topNotes: ['saffron'] },
+      [
+        { volumeMl: '10', label: 'Small', price: '450' },
+        { volumeMl: '100', label: 'Large', price: '2800', isActive: false },
+      ],
+    );
     const res = await request(app).get('/api/v1/perfumes/detail');
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ id: perfume.id, topNotes: ['saffron'] });
@@ -108,7 +126,9 @@ describe('public catalogue', () => {
     await makeCategory({ name: 'Floral', slug: 'floral' });
     await makeCategory({ name: 'Hidden', slug: 'hidden', isActive: false });
     await makePerfume({}, [{ volumeMl: '15', label: 'Mini', price: '500' }]);
-    expect((await request(app).get('/api/v1/categories')).body.data.map((c: { slug: string }) => c.slug)).toEqual(['floral']);
+    expect(
+      (await request(app).get('/api/v1/categories')).body.data.map((c: { slug: string }) => c.slug),
+    ).toEqual(['floral']);
     expect((await request(app).get('/api/v1/sizes')).body.data).toEqual(['15.00']);
   });
 

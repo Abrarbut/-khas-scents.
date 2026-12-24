@@ -21,7 +21,9 @@ describe('variantInputSchema', () => {
   });
 
   it('requires max order qty >= min', () => {
-    expect(variantInputSchema.safeParse({ ...base, minOrderQty: 3, maxOrderQty: 2 }).success).toBe(false);
+    expect(variantInputSchema.safeParse({ ...base, minOrderQty: 3, maxOrderQty: 2 }).success).toBe(
+      false,
+    );
   });
 
   it('requires a version on update', () => {

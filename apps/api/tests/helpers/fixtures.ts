@@ -37,14 +37,27 @@ export async function makePerfume(
   const vs = variants.length
     ? await db()
         .insert(perfumeVariants)
-        .values(variants.map((v, i) => ({ volumeMl: '30', label: 'Size', price: '1000', sortOrder: i, ...v, perfumeId: p!.id })))
+        .values(
+          variants.map((v, i) => ({
+            volumeMl: '30',
+            label: 'Size',
+            price: '1000',
+            sortOrder: i,
+            ...v,
+            perfumeId: p!.id,
+          })),
+        )
         .returning()
     : [];
   if (opts.categoryIds?.length) {
-    await db().insert(perfumeCategories).values(opts.categoryIds.map((categoryId) => ({ perfumeId: p!.id, categoryId })));
+    await db()
+      .insert(perfumeCategories)
+      .values(opts.categoryIds.map((categoryId) => ({ perfumeId: p!.id, categoryId })));
   }
   if (opts.image) {
-    await db().insert(perfumeImages).values({ perfumeId: p!.id, url: `https://img.example/${suffix}.jpg`, isPrimary: true });
+    await db()
+      .insert(perfumeImages)
+      .values({ perfumeId: p!.id, url: `https://img.example/${suffix}.jpg`, isPrimary: true });
   }
   return { perfume: p!, variants: vs };
 }
