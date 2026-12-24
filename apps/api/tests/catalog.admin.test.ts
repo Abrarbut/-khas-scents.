@@ -157,3 +157,26 @@ describe('catalogue permissions', () => {
     expect((await request(app).get('/api/v1/admin/perfumes').set(production.auth)).status).toBe(200);
   });
 });
+
+describe('image upload', () => {
+  it('rejects non-image content even with an image content type', async () => {
+    const id = (await createPerfume()).body.data.id;
+    const res = await request(app)
+      .post(`/api/v1/admin/perfumes/${id}/images/upload`)
+      .set(admin.auth)
+      .set('content-type', 'image/png')
+      .send(Buffer.from('<svg onload="alert(1)"></svg>............'));
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 503 when storage is not configured', async () => {
+    const id = (await createPerfume()).body.data.id;
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32)]);
+    const res = await request(app)
+      .post(`/api/v1/admin/perfumes/${id}/images/upload`)
+      .set(admin.auth)
+      .set('content-type', 'image/png')
+      .send(png);
+    expect(res.status).toBe(503);
+  });
+});
