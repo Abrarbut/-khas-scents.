@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { GENDERS } from '../enums/catalog.js';
-import { moneySchema, paginationQuerySchema, slugSchema } from './common.js';
+import { httpUrlSchema, moneySchema, paginationQuerySchema, slugSchema } from './common.js';
 
 const notes = z.array(z.string().trim().min(1).max(60)).max(20).default([]);
 const optionalText = (max: number) => z.string().trim().max(max).nullish();
@@ -103,7 +103,7 @@ export const sizePresetInputSchema = z.object({
 });
 
 export const imageInputSchema = z.object({
-  url: z.url().max(1000),
+  url: httpUrlSchema,
   storagePath: z.string().max(500).nullish(),
   altText: optionalText(200),
   sortOrder: z.number().int().min(0).max(100).default(0),
