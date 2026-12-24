@@ -45,6 +45,8 @@ const envSchema = z
     EMAIL_FROM: z.string().default('Khas Scents <orders@example.com>'),
     ADMIN_NOTIFICATION_EMAIL: z.string().email().optional(),
 
+    /** Enables /webhooks/payments once an online gateway is chosen. */
+    PAYMENT_WEBHOOK_SECRET: z.string().min(24).optional(),
     SENTRY_DSN: z.string().url().optional(),
   })
   .superRefine((env, ctx) => {
