@@ -26,11 +26,20 @@ export function ShopPage() {
       </header>
       <div className="grid gap-10 lg:grid-cols-[240px_1fr]">
         <aside>
-          <CatalogFilters key={`${filters.q}-${filters.minPrice}-${filters.maxPrice}`} filters={filters} update={update} clear={clear} />
+          <CatalogFilters
+            key={`${filters.q}-${filters.minPrice}-${filters.maxPrice}`}
+            filters={filters}
+            update={update}
+            clear={clear}
+          />
         </aside>
         <section aria-labelledby="results-heading" aria-busy={isFetching}>
           <div className="mb-6 flex items-center justify-between gap-4">
-            <h2 id="results-heading" className="font-sans text-sm text-charcoal-700" aria-live="polite">
+            <h2
+              id="results-heading"
+              className="font-sans text-sm text-charcoal-700"
+              aria-live="polite"
+            >
               {data ? `${data.meta.total} ${data.meta.total === 1 ? 'perfume' : 'perfumes'}` : ' '}
             </h2>
             <label className="flex items-center gap-2 text-sm">
@@ -38,7 +47,9 @@ export function ShopPage() {
               <Select
                 className="w-48"
                 value={filters.sort ?? 'newest'}
-                onChange={(e) => update({ sort: e.target.value === 'newest' ? undefined : e.target.value })}
+                onChange={(e) =>
+                  update({ sort: e.target.value === 'newest' ? undefined : e.target.value })
+                }
               >
                 {SORT_OPTIONS.map(([v, l]) => (
                   <option key={v} value={v}>
@@ -49,11 +60,17 @@ export function ShopPage() {
             </label>
           </div>
           {isLoading && <ProductGridSkeleton />}
-          {isError && <Alert tone="error">We couldn't load perfumes right now. Please try again.</Alert>}
+          {isError && (
+            <Alert tone="error">We couldn't load perfumes right now. Please try again.</Alert>
+          )}
           {data && data.data.length === 0 && (
             <div className="py-16 text-center">
               <p className="text-lg">No perfumes match these filters.</p>
-              <button type="button" onClick={clear} className="mt-3 underline underline-offset-4 hover:text-gold-700">
+              <button
+                type="button"
+                onClick={clear}
+                className="mt-3 underline underline-offset-4 hover:text-gold-700"
+              >
                 Clear filters
               </button>
             </div>

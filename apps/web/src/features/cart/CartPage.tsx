@@ -17,7 +17,10 @@ export function CartPage() {
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
         <h1 className="text-4xl">Your cart is empty</h1>
         <p className="mt-4 text-charcoal-700">Discover a scent that feels like yours.</p>
-        <Link to="/shop" className="mt-8 inline-block underline underline-offset-4 hover:text-gold-700">
+        <Link
+          to="/shop"
+          className="mt-8 inline-block underline underline-offset-4 hover:text-gold-700"
+        >
           Browse perfumes
         </Link>
       </div>
@@ -33,12 +36,22 @@ export function CartPage() {
             <li key={l.variantId} className="flex gap-4 py-5">
               <Link to={`/perfumes/${l.perfumeSlug}`} className="w-20 shrink-0">
                 <div className="aspect-[4/5] overflow-hidden bg-cream-200">
-                  <ProductImage image={l.imageUrl ? { id: l.variantId, url: l.imageUrl, altText: null, isPrimary: true } : null} name={l.perfumeName} />
+                  <ProductImage
+                    image={
+                      l.imageUrl
+                        ? { id: l.variantId, url: l.imageUrl, altText: null, isPrimary: true }
+                        : null
+                    }
+                    name={l.perfumeName}
+                  />
                 </div>
               </Link>
               <div className="flex flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <Link to={`/perfumes/${l.perfumeSlug}`} className="font-display text-xl hover:text-gold-700">
+                  <Link
+                    to={`/perfumes/${l.perfumeSlug}`}
+                    className="font-display text-xl hover:text-gold-700"
+                  >
                     {l.perfumeName}
                   </Link>
                   <p className="text-sm text-charcoal-700">
@@ -53,7 +66,9 @@ export function CartPage() {
                     onChange={(q) => setQuantity(l.variantId, q)}
                     label={`Quantity for ${l.perfumeName}`}
                   />
-                  <span className="w-24 text-right font-medium">{formatMoney(Number(l.unitPrice) * l.quantity)}</span>
+                  <span className="w-24 text-right font-medium">
+                    {formatMoney(Number(l.unitPrice) * l.quantity)}
+                  </span>
                   <button
                     type="button"
                     aria-label={`Remove ${l.perfumeName} ${formatMl(l.volumeMl)}`}

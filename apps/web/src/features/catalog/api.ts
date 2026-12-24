@@ -21,12 +21,18 @@ export const usePerfumes = (filters: CatalogFilters) =>
   useQuery({
     queryKey: ['perfumes', filters],
     queryFn: ({ signal }) =>
-      api.page<PerfumeSummary>(filters.q ? '/search' : '/perfumes', { query: { ...filters }, signal }),
+      api.page<PerfumeSummary>(filters.q ? '/search' : '/perfumes', {
+        query: { ...filters },
+        signal,
+      }),
     placeholderData: keepPreviousData,
   });
 
 export const usePerfume = (slug: string) =>
-  useQuery({ queryKey: ['perfume', slug], queryFn: () => api.get<PerfumeDetail>(`/perfumes/${slug}`) });
+  useQuery({
+    queryKey: ['perfume', slug],
+    queryFn: () => api.get<PerfumeDetail>(`/perfumes/${slug}`),
+  });
 
 export const useRelatedPerfumes = (slug: string) =>
   useQuery({
@@ -35,7 +41,15 @@ export const useRelatedPerfumes = (slug: string) =>
   });
 
 export const useCategories = () =>
-  useQuery({ queryKey: ['categories'], queryFn: () => api.get<Category[]>('/categories'), staleTime: 5 * 60_000 });
+  useQuery({
+    queryKey: ['categories'],
+    queryFn: () => api.get<Category[]>('/categories'),
+    staleTime: 5 * 60_000,
+  });
 
 export const useSizes = () =>
-  useQuery({ queryKey: ['sizes'], queryFn: () => api.get<string[]>('/sizes'), staleTime: 5 * 60_000 });
+  useQuery({
+    queryKey: ['sizes'],
+    queryFn: () => api.get<string[]>('/sizes'),
+    staleTime: 5 * 60_000,
+  });

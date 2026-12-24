@@ -10,7 +10,9 @@ interface Props {
 export function Pagination({ page, pageSize, total, onChange }: Props) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
-  const window = [...new Set([1, page - 1, page, page + 1, pages])].filter((p) => p >= 1 && p <= pages);
+  const window = [...new Set([1, page - 1, page, page + 1, pages])].filter(
+    (p) => p >= 1 && p <= pages,
+  );
   return (
     <nav aria-label="Pagination" className="flex items-center justify-center gap-1 text-sm">
       <button
@@ -27,7 +29,10 @@ export function Pagination({ page, pageSize, total, onChange }: Props) {
           <button
             type="button"
             aria-current={p === page ? 'page' : undefined}
-            className={cn('min-w-9 px-3 py-2', p === page ? 'bg-charcoal-900 text-cream-50' : 'hover:bg-cream-200')}
+            className={cn(
+              'min-w-9 px-3 py-2',
+              p === page ? 'bg-charcoal-900 text-cream-50' : 'hover:bg-cream-200',
+            )}
             onClick={() => onChange(p)}
           >
             {p}

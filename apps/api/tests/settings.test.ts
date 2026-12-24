@@ -18,13 +18,10 @@ describe('business settings', () => {
 
   it('lets admins update whitelisted settings', async () => {
     const admin = await createUser(['admin']);
-    const res = await request(app)
-      .patch('/api/v1/admin/settings')
-      .set(admin.auth)
-      .send({
-        'contact.whatsapp': '923001234567',
-        'social.instagram': 'https://instagram.com/khasscents',
-      });
+    const res = await request(app).patch('/api/v1/admin/settings').set(admin.auth).send({
+      'contact.whatsapp': '923001234567',
+      'social.instagram': 'https://instagram.com/khasscents',
+    });
     expect(res.status).toBe(200);
     const pub = await request(app).get('/api/v1/settings');
     expect(pub.body.data['contact.whatsapp']).toBe('923001234567');

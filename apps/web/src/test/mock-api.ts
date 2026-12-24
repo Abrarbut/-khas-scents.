@@ -9,10 +9,17 @@ export function mockApi(handlers: Record<string, Handler | object>) {
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const handler = handlers[`${init?.method ?? 'GET'} ${path}`] ?? handlers[path];
     const result =
-      typeof handler === 'function' ? (handler as Handler)(url, init) : handler ? { body: handler } : undefined;
+      typeof handler === 'function'
+        ? (handler as Handler)(url, init)
+        : handler
+          ? { body: handler }
+          : undefined;
     const status = result?.status ?? (result ? 200 : 404);
     const body = result?.body ?? { error: { code: 'NOT_FOUND', message: 'Not found' } };
-    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    });
   });
 }
 

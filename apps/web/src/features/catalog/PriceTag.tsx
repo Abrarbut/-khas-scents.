@@ -20,7 +20,9 @@ export function PriceTag({ variant, from }: { variant?: PublicVariant; from?: st
             <span className="sr-only">Was </span>
             {formatMoney(variant.price)}
           </s>
-          <span className="text-xs uppercase tracking-wider text-gold-700">-{variant.discountPercent}%</span>
+          <span className="text-xs uppercase tracking-wider text-gold-700">
+            -{variant.discountPercent}%
+          </span>
         </>
       )}
     </span>

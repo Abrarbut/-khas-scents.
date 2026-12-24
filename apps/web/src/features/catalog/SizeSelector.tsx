@@ -12,7 +12,9 @@ interface Props {
 export function SizeSelector({ variants, value, onChange }: Props) {
   return (
     <fieldset>
-      <legend className="mb-3 text-[11px] uppercase tracking-[0.18em] text-charcoal-700">Choose a size</legend>
+      <legend className="mb-3 text-[11px] uppercase tracking-[0.18em] text-charcoal-700">
+        Choose a size
+      </legend>
       <div className="flex flex-wrap gap-2">
         {variants.map((v) => {
           const selected = v.id === value;
@@ -35,7 +37,12 @@ export function SizeSelector({ variants, value, onChange }: Props) {
                 className="sr-only"
               />
               <span className="block font-medium">{formatMl(v.volumeMl)}</span>
-              <span className={cn('block text-xs', selected ? 'text-cream-200' : 'text-charcoal-700/70')}>
+              <span
+                className={cn(
+                  'block text-xs',
+                  selected ? 'text-cream-200' : 'text-charcoal-700/70',
+                )}
+              >
                 {v.label} · {formatMoney(v.effectivePrice)}
               </span>
             </label>

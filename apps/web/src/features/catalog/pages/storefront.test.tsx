@@ -58,7 +58,9 @@ describe('shop page', () => {
     await userEvent.selectOptions(screen.getByRole('combobox', { name: /sort/i }), 'price_asc');
     expect(router.state.location.search).toBe('?sort=price_asc');
     await waitFor(() =>
-      expect(vi.mocked(fetch).mock.calls.some(([u]) => String(u).includes('sort=price_asc'))).toBe(true),
+      expect(vi.mocked(fetch).mock.calls.some(([u]) => String(u).includes('sort=price_asc'))).toBe(
+        true,
+      ),
     );
   });
 });

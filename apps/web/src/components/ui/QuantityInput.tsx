@@ -12,7 +12,11 @@ export function QuantityInput({ value, min = 1, max, onChange, label = 'Quantity
   const upper = max ?? 99;
   const set = (n: number) => onChange(Math.max(min, Math.min(upper, Math.floor(n) || min)));
   return (
-    <div className="inline-flex items-center border border-beige-400" role="group" aria-label={label}>
+    <div
+      className="inline-flex items-center border border-beige-400"
+      role="group"
+      aria-label={label}
+    >
       <button
         type="button"
         className="flex size-10 items-center justify-center hover:bg-cream-200 disabled:opacity-40"

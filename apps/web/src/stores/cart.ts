@@ -41,7 +41,10 @@ export const useCartStore = create<CartState>()(
             return {
               lines: [
                 ...s.lines,
-                { ...line, quantity: clampQuantity(line.quantity, line.minOrderQty, line.maxOrderQty) },
+                {
+                  ...line,
+                  quantity: clampQuantity(line.quantity, line.minOrderQty, line.maxOrderQty),
+                },
               ],
             };
           }
@@ -50,7 +53,11 @@ export const useCartStore = create<CartState>()(
               l.variantId === line.variantId
                 ? {
                     ...line,
-                    quantity: clampQuantity(l.quantity + line.quantity, line.minOrderQty, line.maxOrderQty),
+                    quantity: clampQuantity(
+                      l.quantity + line.quantity,
+                      line.minOrderQty,
+                      line.maxOrderQty,
+                    ),
                   }
                 : l,
             ),
@@ -64,7 +71,8 @@ export const useCartStore = create<CartState>()(
               : l,
           ),
         })),
-      remove: (variantId) => set((s) => ({ lines: s.lines.filter((l) => l.variantId !== variantId) })),
+      remove: (variantId) =>
+        set((s) => ({ lines: s.lines.filter((l) => l.variantId !== variantId) })),
       clear: () => set({ lines: [] }),
       replace: (lines) => set({ lines }),
     }),

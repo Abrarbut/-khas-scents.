@@ -36,7 +36,13 @@ export function CatalogFilters({ filters, update, clear }: Props) {
         <label htmlFor="filter-q" className={label}>
           Search
         </label>
-        <Input id="filter-q" name="q" type="search" placeholder="Name or note, e.g. oud" defaultValue={filters.q} />
+        <Input
+          id="filter-q"
+          name="q"
+          type="search"
+          placeholder="Name or note, e.g. oud"
+          defaultValue={filters.q}
+        />
       </div>
       <div>
         <label htmlFor="filter-category" className={label}>
@@ -59,7 +65,11 @@ export function CatalogFilters({ filters, update, clear }: Props) {
         <label htmlFor="filter-gender" className={label}>
           For
         </label>
-        <Select id="filter-gender" value={filters.gender ?? ''} onChange={(e) => update({ gender: e.target.value || undefined })}>
+        <Select
+          id="filter-gender"
+          value={filters.gender ?? ''}
+          onChange={(e) => update({ gender: e.target.value || undefined })}
+        >
           <option value="">Everyone</option>
           {GENDERS.map((g) => (
             <option key={g} value={g}>
@@ -72,7 +82,11 @@ export function CatalogFilters({ filters, update, clear }: Props) {
         <label htmlFor="filter-size" className={label}>
           Size
         </label>
-        <Select id="filter-size" value={filters.sizeMl ?? ''} onChange={(e) => update({ sizeMl: e.target.value || undefined })}>
+        <Select
+          id="filter-size"
+          value={filters.sizeMl ?? ''}
+          onChange={(e) => update({ sizeMl: e.target.value || undefined })}
+        >
           <option value="">Any size</option>
           {sizes.data?.map((s) => (
             <option key={s} value={Number(s)}>
@@ -84,8 +98,20 @@ export function CatalogFilters({ filters, update, clear }: Props) {
       <fieldset>
         <legend className={label}>Price (Rs.)</legend>
         <div className="flex gap-2">
-          <Input name="minPrice" inputMode="numeric" placeholder="Min" aria-label="Minimum price" defaultValue={filters.minPrice} />
-          <Input name="maxPrice" inputMode="numeric" placeholder="Max" aria-label="Maximum price" defaultValue={filters.maxPrice} />
+          <Input
+            name="minPrice"
+            inputMode="numeric"
+            placeholder="Min"
+            aria-label="Minimum price"
+            defaultValue={filters.minPrice}
+          />
+          <Input
+            name="maxPrice"
+            inputMode="numeric"
+            placeholder="Max"
+            aria-label="Maximum price"
+            defaultValue={filters.maxPrice}
+          />
         </div>
       </fieldset>
       <div className="space-y-2 text-sm">

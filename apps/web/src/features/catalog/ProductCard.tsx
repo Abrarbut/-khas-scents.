@@ -17,7 +17,9 @@ export function ProductCard({ perfume }: { perfume: PerfumeSummary }) {
           />
           <div className="absolute left-3 top-3 flex flex-col gap-1">
             {perfume.isNewArrival && (
-              <span className="bg-cream-50/90 px-2 py-0.5 text-[10px] uppercase tracking-[0.2em]">New</span>
+              <span className="bg-cream-50/90 px-2 py-0.5 text-[10px] uppercase tracking-[0.2em]">
+                New
+              </span>
             )}
             {perfume.hasDiscount && (
               <span className="bg-charcoal-900 px-2 py-0.5 text-[10px] uppercase tracking-[0.2em] text-cream-50">
@@ -28,7 +30,9 @@ export function ProductCard({ perfume }: { perfume: PerfumeSummary }) {
         </div>
         <div className="mt-4 space-y-1">
           {perfume.fragranceFamily && (
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gold-700">{perfume.fragranceFamily}</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-gold-700">
+              {perfume.fragranceFamily}
+            </p>
           )}
           <h3 className="text-xl leading-tight group-hover:text-gold-700">{perfume.name}</h3>
           <PriceTag from={perfume.priceFrom} />

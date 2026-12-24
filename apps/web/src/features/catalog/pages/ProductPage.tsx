@@ -75,12 +75,19 @@ function ProductView({ perfume }: { perfume: PerfumeDetail }) {
 
   const inquiry = whatsappLink(
     settings.data?.['contact.whatsapp'],
-    productInquiryMessage(perfume.name, variant ? formatMl(variant.volumeMl) : undefined, window.location.href),
+    productInquiryMessage(
+      perfume.name,
+      variant ? formatMl(variant.volumeMl) : undefined,
+      window.location.href,
+    ),
   );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <nav aria-label="Breadcrumb" className="mb-8 text-xs uppercase tracking-[0.15em] text-charcoal-700">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-8 text-xs uppercase tracking-[0.15em] text-charcoal-700"
+      >
         <Link to="/shop" className="hover:text-gold-700">
           Shop
         </Link>
@@ -92,10 +99,14 @@ function ProductView({ perfume }: { perfume: PerfumeDetail }) {
         <div className="space-y-8">
           <header>
             {perfume.fragranceFamily && (
-              <p className="text-xs uppercase tracking-[0.25em] text-gold-700">{perfume.fragranceFamily}</p>
+              <p className="text-xs uppercase tracking-[0.25em] text-gold-700">
+                {perfume.fragranceFamily}
+              </p>
             )}
             <h1 className="mt-2 text-5xl leading-tight">{perfume.name}</h1>
-            {perfume.shortDescription && <p className="mt-4 text-charcoal-700">{perfume.shortDescription}</p>}
+            {perfume.shortDescription && (
+              <p className="mt-4 text-charcoal-700">{perfume.shortDescription}</p>
+            )}
           </header>
 
           <div aria-live="polite">
@@ -137,11 +148,16 @@ function ProductView({ perfume }: { perfume: PerfumeDetail }) {
           </div>
           {added && (
             <Alert tone="success">
-              Added to your cart. <Link to="/cart" className="underline underline-offset-4">View cart</Link>
+              Added to your cart.{' '}
+              <Link to="/cart" className="underline underline-offset-4">
+                View cart
+              </Link>
             </Alert>
           )}
           {variant && variant.minOrderQty > 1 && (
-            <p className="text-xs text-charcoal-700">Minimum order: {variant.minOrderQty} bottles.</p>
+            <p className="text-xs text-charcoal-700">
+              Minimum order: {variant.minOrderQty} bottles.
+            </p>
           )}
 
           {inquiry && (
@@ -165,19 +181,25 @@ function ProductView({ perfume }: { perfume: PerfumeDetail }) {
             <dl className="grid gap-4 text-sm sm:grid-cols-3">
               {perfume.longevity && (
                 <div>
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-gold-700">Longevity</dt>
+                  <dt className="text-[11px] uppercase tracking-[0.18em] text-gold-700">
+                    Longevity
+                  </dt>
                   <dd className="mt-1">{perfume.longevity}</dd>
                 </div>
               )}
               {perfume.projection && (
                 <div>
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-gold-700">Projection</dt>
+                  <dt className="text-[11px] uppercase tracking-[0.18em] text-gold-700">
+                    Projection
+                  </dt>
                   <dd className="mt-1">{perfume.projection}</dd>
                 </div>
               )}
               {perfume.occasion && (
                 <div>
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-gold-700">Occasion</dt>
+                  <dt className="text-[11px] uppercase tracking-[0.18em] text-gold-700">
+                    Occasion
+                  </dt>
                   <dd className="mt-1">{perfume.occasion}</dd>
                 </div>
               )}

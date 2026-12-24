@@ -22,7 +22,9 @@ export function ImageGallery({ images, name }: { images: PublicImage[]; name: st
                 onClick={() => setIndex(i)}
                 className={cn(
                   'aspect-square w-full overflow-hidden border-2',
-                  i === index ? 'border-gold-600' : 'border-transparent opacity-70 hover:opacity-100',
+                  i === index
+                    ? 'border-gold-600'
+                    : 'border-transparent opacity-70 hover:opacity-100',
                 )}
               >
                 <ProductImage image={img} name={name} />
