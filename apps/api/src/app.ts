@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import cors from 'cors';
-import express, { type Express, Router } from 'express';
+import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
-import { healthRouter } from './modules/health/health.routes.js';
+import { apiRouter } from './routes.js';
 
 /** Builds the Express application without listening (used by server and tests). */
 export function createApp(): Express {
@@ -46,9 +46,7 @@ export function createApp(): Express {
   );
   app.use(express.json({ limit: '100kb' }));
 
-  const v1 = Router();
-  v1.use('/health', healthRouter);
-  app.use('/api/v1', v1);
+  app.use('/api/v1', apiRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
