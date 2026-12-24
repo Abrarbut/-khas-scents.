@@ -1,6 +1,9 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { StorefrontLayout } from '@/components/layout/StorefrontLayout';
 import { CartPage } from '@/features/cart/CartPage';
+import { CheckoutPage } from '@/features/checkout/CheckoutPage';
+import { OrderDetailPage } from '@/features/orders/OrderDetailPage';
+import { OrdersPage } from '@/features/orders/OrdersPage';
 import { ProductPage } from '@/features/catalog/pages/ProductPage';
 import { ShopPage } from '@/features/catalog/pages/ShopPage';
 import { AccountPage } from '@/features/account/AccountPage';
@@ -31,6 +34,30 @@ export const routes: RouteObject[] = [
         element: (
           <RequireAuth>
             <AccountPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'checkout',
+        element: (
+          <RequireAuth>
+            <CheckoutPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'account/orders',
+        element: (
+          <RequireAuth>
+            <OrdersPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'account/orders/:id',
+        element: (
+          <RequireAuth>
+            <OrderDetailPage />
           </RequireAuth>
         ),
       },
