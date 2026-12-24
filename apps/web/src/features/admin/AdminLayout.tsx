@@ -39,7 +39,7 @@ const NAV: NavItem[] = [
   { to: '/admin/products', label: 'Products', icon: Package, permission: 'catalog:write' },
   {
     to: '/admin/promotions',
-    label: 'Coupons & delivery',
+    label: 'Promotions',
     icon: Tag,
     permission: 'marketing:write',
   },
