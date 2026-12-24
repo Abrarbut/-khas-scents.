@@ -47,4 +47,6 @@ export const PUBLIC_SETTING_KEYS: SettingKey[] = [
   'social.facebook',
   'social.tiktok',
   'payments.enabled',
+  // Business account details customers need to pay by bank transfer.
+  'payments.bankDetails',
 ];

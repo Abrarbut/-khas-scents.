@@ -13,7 +13,7 @@ describe('business settings', () => {
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ currency: 'PKR', 'store.name': 'Khas Scents' });
     expect(res.body.data).not.toHaveProperty('orders.maxPendingCodPerCustomer');
-    expect(res.body.data).not.toHaveProperty('payments.bankDetails');
+    expect(res.body.data).toHaveProperty('payments.bankDetails');
   });
 
   it('lets admins update whitelisted settings', async () => {
