@@ -1,6 +1,14 @@
 import { and, count, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '../../database/client.js';
-import { orderItems, orders, payments } from '../../database/schema/index.js';
+import {
+  orderItems,
+  orders,
+  payments,
+  perfumeImages,
+  perfumes,
+  perfumeVariants,
+} from '../../database/schema/index.js';
+import { effectiveUnitPrice } from '../pricing/pricing.js';
 import { ConflictError, NotFoundError } from '../../lib/errors.js';
 import { offsetFor } from '../../lib/http.js';
 import { reverseCoupon } from './admin-orders.service.js';
@@ -113,4 +121,40 @@ export async function submitPaymentProof(
       .where(eq(orders.id, orderId));
   });
   return getMyOrder(userId, orderId);
+}
+
+/**
+ * Items of a past order at TODAY's prices, for "order again". Sizes that
+ * are no longer sold are returned with `available: false`; quantities are
+ * clamped to the current limits. The browser adds them to its cart and the
+ * server re-prices everything at checkout as usual.
+ */
+export async function reorderItems(userId: string, orderId: string) {
+  await ownedOrder(userId, orderId);
+  const rows = await db()
+    .select({ item: orderItems, variant: perfumeVariants, perfume: perfumes })
+    .from(orderItems)
+    .innerJoin(perfumeVariants, eq(perfumeVariants.id, orderItems.variantId))
+    .innerJoin(perfumes, eq(perfumes.id, orderItems.perfumeId))
+    .where(eq(orderItems.orderId, orderId));
+  const ids = [...new Set(rows.map((r) => r.perfume.id))];
+  const images = ids.length
+    ? await db()
+        .select()
+        .from(perfumeImages)
+        .where(and(inArray(perfumeImages.perfumeId, ids), eq(perfumeImages.isPrimary, true)))
+    : [];
+  return rows.map(({ item, variant, perfume }) => ({
+    variantId: variant.id,
+    perfumeSlug: perfume.slug,
+    perfumeName: perfume.name,
+    variantLabel: variant.label,
+    volumeMl: variant.volumeMl,
+    unitPrice: effectiveUnitPrice(variant),
+    imageUrl: images.find((i) => i.perfumeId === perfume.id)?.url ?? null,
+    quantity: Math.max(variant.minOrderQty, Math.min(variant.maxOrderQty ?? 999, item.quantity)),
+    minOrderQty: variant.minOrderQty,
+    maxOrderQty: variant.maxOrderQty,
+    available: variant.isActive && !variant.archivedAt && perfume.isActive && !perfume.archivedAt,
+  }));
 }
