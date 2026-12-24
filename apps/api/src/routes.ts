@@ -12,6 +12,7 @@ import { productionRouter } from './modules/production/production.routes.js';
 import { marketingRouter } from './modules/marketing/marketing.routes.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 import { expensesRouter } from './modules/finance/expenses.routes.js';
+import { paymentWebhooksRouter } from './modules/payments/payments.webhooks.js';
 import { formulasRouter } from './modules/formulas/formulas.routes.js';
 import { inventoryRouter } from './modules/inventory/inventory.routes.js';
 import { adminSettingsRouter, publicSettingsRouter } from './modules/settings/settings.routes.js';
@@ -25,6 +26,9 @@ export function apiRouter(): Router {
   // Public catalogue (no authentication)
   v1.use(publicCatalogRouter);
   v1.use('/settings', publicSettingsRouter);
+
+  // Signed gateway callbacks (disabled until configured)
+  v1.use('/webhooks', rateLimits.public(), paymentWebhooksRouter);
 
   // Customer routes
   v1.use('/me', rateLimits.public(), accountRouter);
