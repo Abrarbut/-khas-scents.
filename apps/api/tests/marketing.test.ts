@@ -79,13 +79,23 @@ describe('coupons admin', () => {
       .send({ ...coupon, isActive: false });
     expect(off.body.data.isActive).toBe(false);
 
-    // Cancelling the order gives the use back, after which it can be deleted.
+    // Cancelling gives the use back, but the code stays in order history.
     await request(app)
       .post(`/api/v1/orders/${order.body.data.id}/cancel`)
       .set(customer.auth)
       .send({});
+    const list = await request(app).get('/api/v1/admin/coupons').set(admin.auth);
+    expect(list.body.data[0].usedCount).toBe(0);
     expect(
       (await request(app).delete(`/api/v1/admin/coupons/${c.id}`).set(admin.auth)).status,
+    ).toBe(409);
+    const spare = await request(app)
+      .post('/api/v1/admin/coupons')
+      .set(admin.auth)
+      .send({ ...coupon, code: 'SPARE' });
+    expect(
+      (await request(app).delete(`/api/v1/admin/coupons/${spare.body.data.id}`).set(admin.auth))
+        .status,
     ).toBe(204);
   });
 
