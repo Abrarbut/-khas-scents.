@@ -73,3 +73,41 @@ export const useSaveDeliveryRule = () =>
 
 export const useDeleteDeliveryRule = () =>
   useSettingsMutation((id: string) => api.delete(`/admin/delivery-rules/${id}`));
+
+export interface AdminTestimonial {
+  id: string;
+  authorName: string;
+  quote: string;
+  rating: number | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export const useAdminTestimonials = () =>
+  useQuery({
+    queryKey: [...key, 'testimonials'],
+    queryFn: () => api.get<AdminTestimonial[]>('/admin/testimonials'),
+  });
+
+export const useSaveTestimonial = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...input }: Omit<AdminTestimonial, 'id'> & { id?: string }) =>
+      id ? api.put(`/admin/testimonials/${id}`, input) : api.post('/admin/testimonials', input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: key });
+      void qc.invalidateQueries({ queryKey: ['testimonials'] });
+    },
+  });
+};
+
+export const useDeleteTestimonial = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/admin/testimonials/${id}`),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: key });
+      void qc.invalidateQueries({ queryKey: ['testimonials'] });
+    },
+  });
+};
