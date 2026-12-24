@@ -141,34 +141,38 @@ export function ExpensesPage() {
           {data.data.length === 0 ? (
             <p className="text-sm text-charcoal-700">No expenses recorded for this period.</p>
           ) : (
-            <table className="w-full bg-white text-left text-sm">
-              <thead className="text-xs uppercase text-charcoal-700">
-                <tr>
-                  <th className="p-2">Date</th>
-                  <th className="p-2">Category</th>
-                  <th className="p-2">Note</th>
-                  <th className="p-2 text-right">Amount</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {data.data.map((x) => (
-                  <tr key={x.id} className="border-t border-beige-200">
-                    <td className="p-2">{formatDate(x.incurredOn)}</td>
-                    <td className="p-2">{x.category}</td>
-                    <td className="p-2">{x.description}</td>
-                    <td className="p-2 text-right">{formatMoney(x.amount)}</td>
-                    <td className="p-2 text-right">
-                      {can('finance:write') && (
-                        <Button size="sm" variant="ghost" onClick={() => remove.mutate(x.id)}>
-                          Delete
-                        </Button>
-                      )}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full bg-white text-left text-sm">
+                <thead className="text-xs uppercase text-charcoal-700">
+                  <tr>
+                    <th className="p-2">Date</th>
+                    <th className="p-2">Category</th>
+                    <th className="p-2">Note</th>
+                    <th className="p-2 text-right">Amount</th>
+                    <th>
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.data.map((x) => (
+                    <tr key={x.id} className="border-t border-beige-200">
+                      <td className="p-2">{formatDate(x.incurredOn)}</td>
+                      <td className="p-2">{x.category}</td>
+                      <td className="p-2">{x.description}</td>
+                      <td className="p-2 text-right">{formatMoney(x.amount)}</td>
+                      <td className="p-2 text-right">
+                        {can('finance:write') && (
+                          <Button size="sm" variant="ghost" onClick={() => remove.mutate(x.id)}>
+                            Delete
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           <Pagination
             page={filters.page}
