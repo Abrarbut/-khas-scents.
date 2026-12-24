@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { rateLimit, type Options } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit, type Options } from 'express-rate-limit';
 import { env } from '../config/env.js';
 
 const passthrough: RequestHandler = (_req, _res, next) => next();
@@ -15,7 +15,7 @@ function limiter(limit: number, windowMs: number, keyByUser = false, extra: Part
     // shared IP (mobile carriers, offices) are not locked out together.
     ...(keyByUser
       ? {
-          keyGenerator: (req) => (req.user ? `user:${req.user.id}` : `ip:${req.ip}`),
+          keyGenerator: (req) => req.user ? `user:${req.user.id}` : `ip:${ipKeyGenerator(req.ip ?? '')}`,
         }
       : {}),
     handler: (req, res, _next, options) => {
