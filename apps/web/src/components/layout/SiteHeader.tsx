@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router';
 import { cn } from '@/lib/cn';
 import { AccountMenu } from './AccountMenu';
+import { CartLink } from './CartLink';
 
 const nav = [
   { to: '/shop', label: 'Shop' },
@@ -31,7 +32,10 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <AccountMenu />
+        <div className="flex items-center gap-5">
+          <AccountMenu />
+          <CartLink />
+        </div>
       </div>
     </header>
   );
