@@ -57,15 +57,23 @@ describe('notifications outbox', () => {
   it('queues and sends an order confirmation', async () => {
     const order = await placeOrder();
     const queued = await db().select().from(notifications);
-    expect(queued).toEqual([
-      expect.objectContaining({
-        recipient: 'buyer@example.com',
-        template: 'order_placed',
-        status: 'queued',
-      }),
-    ]);
-    expect(await dispatchPending()).toEqual({ sent: 1, failed: 0 });
-    expect(outbox[0]!.email.subject).toContain(order.orderNumber);
+    expect(queued).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          recipient: 'buyer@example.com',
+          template: 'order_placed',
+          status: 'queued',
+        }),
+        expect.objectContaining({
+          recipient: 'alerts@example.test',
+          template: 'admin_new_order',
+          status: 'queued',
+        }),
+      ]),
+    );
+    expect(queued).toHaveLength(2);
+    expect(await dispatchPending()).toEqual({ sent: 2, failed: 0 });
+    expect(outbox.map((o) => o.email.subject).join(' ')).toContain(order.orderNumber);
     expect((await dispatchPending()).sent).toBe(0);
   });
 
