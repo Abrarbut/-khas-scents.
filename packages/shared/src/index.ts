@@ -8,3 +8,4 @@ export * from './schemas/formulas.js';
 export * from './schemas/orders.js';
 export * from './api.js';
 export * from './schemas/finance.js';
+export * from './schemas/content.js';
