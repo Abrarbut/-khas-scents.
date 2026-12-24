@@ -23,6 +23,27 @@ describe('GET /api/v1/health', () => {
   });
 });
 
+describe('CORS', () => {
+  it('allows the web origin and exposes headers the web app reads', async () => {
+    const res = await request(app).get('/api/v1/health').set('Origin', 'http://localhost:5173');
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    const exposed = String(res.headers['access-control-expose-headers']).toLowerCase();
+    for (const h of [
+      'idempotent-replayed',
+      'x-export-truncated',
+      'content-disposition',
+      'x-request-id',
+    ]) {
+      expect(exposed).toContain(h);
+    }
+  });
+
+  it('does not allow unknown origins', async () => {
+    const res = await request(app).get('/api/v1/health').set('Origin', 'https://evil.example');
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
+  });
+});
+
 describe('unknown routes and bad input', () => {
   it('returns a structured 404', async () => {
     const res = await request(app).get('/api/v1/does-not-exist');
