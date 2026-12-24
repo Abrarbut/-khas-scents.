@@ -1,4 +1,14 @@
-import { Boxes, FlaskConical, Gauge, LogOut, Package, ShoppingBag, Store } from 'lucide-react';
+import {
+  Boxes,
+  FlaskConical,
+  Gauge,
+  LogOut,
+  Package,
+  Settings,
+  ShoppingBag,
+  Store,
+  Tag,
+} from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { RequireStaff } from '@/features/auth/guards';
@@ -24,6 +34,13 @@ const NAV: NavItem[] = [
   },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes, permission: 'inventory:read' },
   { to: '/admin/products', label: 'Products', icon: Package, permission: 'catalog:write' },
+  {
+    to: '/admin/promotions',
+    label: 'Coupons & delivery',
+    icon: Tag,
+    permission: 'marketing:write',
+  },
+  { to: '/admin/settings', label: 'Settings', icon: Settings, permission: 'settings:write' },
 ];
 
 export function AdminLayout() {
