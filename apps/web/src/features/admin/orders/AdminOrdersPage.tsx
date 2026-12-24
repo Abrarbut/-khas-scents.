@@ -17,6 +17,7 @@ import { downloadFile } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 import { AdminPageHeader } from '../AdminLayout';
 import { useAdminOrders } from './api';
+import { localDay } from '@/lib/dates';
 
 function ExportButton({ filters }: { filters: Record<string, string | number | undefined> }) {
   const [state, setState] = useState<{ busy: boolean; note?: string }>({ busy: false });
@@ -31,7 +32,7 @@ function ExportButton({ filters }: { filters: Record<string, string | number | u
         onClick={async () => {
           setState({ busy: true });
           try {
-            const day = new Date().toISOString().slice(0, 10);
+            const day = localDay();
             const { truncated } = await downloadFile(
               '/admin/orders/export.csv',
               `orders-${day}.csv`,
