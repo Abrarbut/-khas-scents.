@@ -111,7 +111,7 @@ export async function exportOrders(q: AdminOrderQuery, showFinance: boolean) {
       items: sql<string>`(select string_agg(perfume_name || ' ' || volume_ml::text || 'ml x' || quantity, '; ' order by created_at) from order_items where order_id = ${orders.id})`,
       cost: sql<
         string | null
-      >`(select sum(c.actual_qty * c.unit_cost) from production_consumptions c join production_batches b on b.id = c.batch_id where b.order_id = ${orders.id} and b.status = 'completed')`,
+      >`(select sum(coalesce(c.actual_qty, c.issued_qty) * c.unit_cost) from production_consumptions c join production_batches b on b.id = c.batch_id where b.order_id = ${orders.id} and b.status = 'completed')`,
     })
     .from(orders)
     .innerJoin(profiles, eq(profiles.id, orders.userId))
