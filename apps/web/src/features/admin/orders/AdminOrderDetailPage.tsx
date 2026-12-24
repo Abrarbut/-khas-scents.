@@ -330,26 +330,28 @@ export function AdminOrderDetailPage() {
               <h2 id="res-heading" className="mb-3 text-xl">
                 Materials
               </h2>
-              <table className="w-full text-left text-sm">
-                <thead className="text-xs uppercase text-charcoal-700">
-                  <tr>
-                    <th className="py-1">Material</th>
-                    <th className="py-1 text-right">Quantity</th>
-                    <th className="py-1 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {order.reservations.map((r) => (
-                    <tr key={r.id} className="border-t border-beige-200">
-                      <td className="py-1">{r.itemName}</td>
-                      <td className="py-1 text-right">
-                        {Number(r.quantity)} {r.unit}
-                      </td>
-                      <td className="py-1 text-right">{r.status}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="text-xs uppercase text-charcoal-700">
+                    <tr>
+                      <th className="py-1">Material</th>
+                      <th className="py-1 text-right">Quantity</th>
+                      <th className="py-1 text-right">Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {order.reservations.map((r) => (
+                      <tr key={r.id} className="border-t border-beige-200">
+                        <td className="py-1">{r.itemName}</td>
+                        <td className="py-1 text-right">
+                          {Number(r.quantity)} {r.unit}
+                        </td>
+                        <td className="py-1 text-right">{r.status}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           )}
 
