@@ -86,13 +86,13 @@ export async function placeOrder(userId: string, input: CheckoutInput, idempoten
 
       const address = await resolveAddress(tx, userId, input);
       const quote = await quoteCart(tx, userId, { couponCode: input.couponCode, city: address.city }, { lockCoupon: true });
-      if (quote.itemCount === 0) throw new ValidationError('Your cart is empty');
       if (quote.hasIssues) {
         throw new ConflictError('Some items in your cart need attention', {
           reason: 'CART_ISSUES',
           lines: quote.lines.filter((l) => l.issue).map((l) => ({ variantId: l.variantId, issue: l.issue })),
         });
       }
+      if (quote.itemCount === 0) throw new ValidationError('Your cart is empty');
       if (input.couponCode && !quote.coupon) throw new ValidationError(quote.couponError ?? 'Invalid coupon');
 
       const [order] = await tx
