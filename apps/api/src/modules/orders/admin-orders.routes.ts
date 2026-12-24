@@ -29,6 +29,25 @@ adminOrdersRouter.get('/', read, validate({ query: adminOrderQuerySchema }), asy
   paged(res, data, { page: q.page, pageSize: q.pageSize, total });
 });
 
+adminOrdersRouter.get(
+  '/export.csv',
+  read,
+  validate({ query: adminOrderQuerySchema }),
+  async (req, res) => {
+    const { csv, truncated } = await svc.exportOrders(
+      input<AdminOrderQuery>(req.valid.query),
+      req.user!.permissions.has('finance:read'),
+    );
+    const day = new Date().toISOString().slice(0, 10);
+    res
+      .type('text/csv; charset=utf-8')
+      .set('Content-Disposition', `attachment; filename="orders-${day}.csv"`)
+      .set('Cache-Control', 'no-store')
+      .set('X-Export-Truncated', String(truncated))
+      .send(csv);
+  },
+);
+
 adminOrdersRouter.get('/:id', read, validate({ params: idParams }), async (req, res) => {
   ok(res, await svc.getAdminOrder(db(), id(req)));
 });
