@@ -6,7 +6,10 @@ import { logger } from '../lib/logger.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // Works from src/ (tsx) and dist/ (bundled) – both are one level below the package root.
-const migrationsFolder = path.resolve(here, here.endsWith('database') ? '../../drizzle' : '../drizzle');
+const migrationsFolder = path.resolve(
+  here,
+  here.endsWith('database') ? '../../drizzle' : '../drizzle',
+);
 
 export async function runMigrations(): Promise<void> {
   await migrate(db(), { migrationsFolder });

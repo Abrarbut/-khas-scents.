@@ -33,9 +33,18 @@ export const perfumes = pgTable(
     shortDescription: text('short_description'),
     description: text('description'),
     fragranceFamily: text('fragrance_family'),
-    topNotes: text('top_notes').array().notNull().default(sql`'{}'::text[]`),
-    middleNotes: text('middle_notes').array().notNull().default(sql`'{}'::text[]`),
-    baseNotes: text('base_notes').array().notNull().default(sql`'{}'::text[]`),
+    topNotes: text('top_notes')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    middleNotes: text('middle_notes')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    baseNotes: text('base_notes')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     occasion: text('occasion'),
     gender: genderEnum('gender'),
     longevity: text('longevity'),

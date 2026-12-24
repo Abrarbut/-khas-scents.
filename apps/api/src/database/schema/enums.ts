@@ -30,4 +30,9 @@ export const batchStatusEnum = pgEnum('batch_status', BATCH_STATUSES);
 export const reservationStatusEnum = pgEnum('reservation_status', RESERVATION_STATUSES);
 export const qcResultEnum = pgEnum('qc_result', ['pass', 'fail']);
 export const notificationChannelEnum = pgEnum('notification_channel', ['email', 'whatsapp', 'sms']);
-export const notificationStatusEnum = pgEnum('notification_status', ['queued', 'sent', 'failed', 'skipped']);
+export const notificationStatusEnum = pgEnum('notification_status', [
+  'queued',
+  'sent',
+  'failed',
+  'skipped',
+]);

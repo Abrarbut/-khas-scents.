@@ -15,7 +15,8 @@ function limiter(limit: number, windowMs: number, keyByUser = false, extra: Part
     // shared IP (mobile carriers, offices) are not locked out together.
     ...(keyByUser
       ? {
-          keyGenerator: (req) => req.user ? `user:${req.user.id}` : `ip:${ipKeyGenerator(req.ip ?? '')}`,
+          keyGenerator: (req) =>
+            req.user ? `user:${req.user.id}` : `ip:${ipKeyGenerator(req.ip ?? '')}`,
         }
       : {}),
     handler: (req, res, _next, options) => {

@@ -24,11 +24,15 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
 
   // Malformed JSON bodies and oversized payloads from express.json().
   if (err?.type === 'entity.parse.failed') {
-    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Malformed JSON body', requestId } });
+    res
+      .status(400)
+      .json({ error: { code: 'VALIDATION_ERROR', message: 'Malformed JSON body', requestId } });
     return;
   }
   if (err?.type === 'entity.too.large') {
-    res.status(413).json({ error: { code: 'VALIDATION_ERROR', message: 'Request body too large', requestId } });
+    res
+      .status(413)
+      .json({ error: { code: 'VALIDATION_ERROR', message: 'Request body too large', requestId } });
     return;
   }
 
@@ -40,7 +44,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (pg?.code === '23514') {
     // CHECK constraint – e.g. stock would go negative. Never leak details.
     (req.log ?? logger).warn({ constraint: pg.constraint }, 'check constraint violated');
-    res.status(409).json({ error: { code: 'CONFLICT', message: 'Operation violates a data rule', requestId } });
+    res
+      .status(409)
+      .json({ error: { code: 'CONFLICT', message: 'Operation violates a data rule', requestId } });
     return;
   }
 

@@ -17,7 +17,8 @@ export const money = (v: DecimalInput): string => dec(v).toDecimalPlaces(2).toFi
 /** Format as quantity string with up to 4 decimals (trailing zeros kept for DB consistency). */
 export const qty = (v: DecimalInput): string => dec(v).toDecimalPlaces(4).toFixed(4);
 
-export const sum = (values: DecimalInput[]): Dec => values.reduce<Dec>((acc, v) => acc.plus(v), dec(0));
+export const sum = (values: DecimalInput[]): Dec =>
+  values.reduce<Dec>((acc, v) => acc.plus(v), dec(0));
 
 export const max = (a: DecimalInput, b: DecimalInput): Dec => D.max(a, b);
 export const min = (a: DecimalInput, b: DecimalInput): Dec => D.min(a, b);

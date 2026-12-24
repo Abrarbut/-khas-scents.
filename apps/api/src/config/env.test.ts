@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from './env.js';
 
-const base = { DATABASE_URL: 'postgres://u:p@localhost:5433/db', SUPABASE_JWT_SECRET: 'x'.repeat(32) };
+const base = {
+  DATABASE_URL: 'postgres://u:p@localhost:5433/db',
+  SUPABASE_JWT_SECRET: 'x'.repeat(32),
+};
 
 describe('parseEnv', () => {
   it('applies defaults', () => {

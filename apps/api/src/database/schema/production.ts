@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, jsonb, numeric, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { createdAt, id, qtyCol, timestamps, tsCol } from './_helpers.js';
 import { perfumes, perfumeVariants } from './catalog.js';
 import { batchStatusEnum, qcResultEnum, unitEnum } from './enums.js';

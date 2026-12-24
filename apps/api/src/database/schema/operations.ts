@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, date, index, integer, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { createdAt, id, moneyCol, timestamps, tsCol, versionCol } from './_helpers.js';
 import { notificationChannelEnum, notificationStatusEnum } from './enums.js';
 import { profiles } from './users.js';
@@ -54,7 +64,9 @@ export const testimonials = pgTable(
     isActive: boolean('is_active').notNull().default(true),
     ...timestamps,
   },
-  (t) => [check('testimonials_rating_range', sql`${t.rating} is null or ${t.rating} between 1 and 5`)],
+  (t) => [
+    check('testimonials_rating_range', sql`${t.rating} is null or ${t.rating} between 1 and 5`),
+  ],
 );
 
 export const notifications = pgTable(

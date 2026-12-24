@@ -61,7 +61,9 @@ describe('database security invariants', () => {
       .returning();
 
     await expect(
-      db().execute(sql`update inventory_transactions set reason = 'tampered' where id = ${txn!.id}`),
+      db().execute(
+        sql`update inventory_transactions set reason = 'tampered' where id = ${txn!.id}`,
+      ),
     ).rejects.toMatchObject({ cause: { message: expect.stringMatching(/append-only/) } });
     await expect(
       db().execute(sql`delete from inventory_transactions where id = ${txn!.id}`),
