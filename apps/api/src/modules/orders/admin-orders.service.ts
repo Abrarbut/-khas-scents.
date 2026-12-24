@@ -28,6 +28,8 @@ import {
 } from '../production/production.service.js';
 import { releaseForOrder, reserveForOrder } from '../production/reservations.service.js';
 import { customerOrder } from './orders.dto.js';
+import { enqueueEmail, orderUrl } from '../notifications/notifications.service.js';
+import { NOTIFY_STATUSES } from '../notifications/templates.js';
 import { loadOrderParts, lockOrder, transitionOrder, type OrderRow } from './orders.repository.js';
 import { ORDER_TRANSITIONS } from './order-status.js';
 
@@ -219,6 +221,21 @@ export async function transition(req: Request, orderId: string, input: OrderTran
       extra,
     });
 
+    if (input.customerVisible && NOTIFY_STATUSES.includes(input.to)) {
+      const [customer] = await tx
+        .select({ email: profiles.email })
+        .from(profiles)
+        .where(eq(profiles.id, before.userId));
+      await enqueueEmail(tx, customer?.email, 'order_status', {
+        orderNumber: before.orderNumber,
+        customerName: before.shipName,
+        status: input.to,
+        note: input.note ?? null,
+        courierName: after.courierName,
+        trackingNumber: after.trackingNumber,
+        orderUrl: orderUrl(orderId),
+      });
+    }
     if (input.to === 'cancelled') {
       await releaseForOrder(tx, orderId, actor, `Order ${before.orderNumber} cancelled`);
       await cancelBatchesForOrder(tx, orderId);
