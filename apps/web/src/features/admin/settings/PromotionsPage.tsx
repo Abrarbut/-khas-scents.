@@ -10,6 +10,9 @@ import { ApiClientError } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 import { AdminPageHeader } from '../AdminLayout';
 import {
+  useAdminTestimonials,
+  useDeleteTestimonial,
+  useSaveTestimonial,
   useCoupons,
   useDeleteCoupon,
   useDeleteDeliveryRule,
@@ -319,12 +322,104 @@ function DeliverySection() {
   );
 }
 
+function TestimonialsSection() {
+  const { data } = useAdminTestimonials();
+  const save = useSaveTestimonial();
+  const remove = useDeleteTestimonial();
+  const [v, setV] = useState({ authorName: '', quote: '', rating: '' });
+  const valid = v.authorName.trim().length >= 2 && v.quote.trim().length >= 5;
+  return (
+    <section
+      aria-labelledby="reviews-heading"
+      className="space-y-4 border border-beige-300 bg-white p-4"
+    >
+      <h2 id="reviews-heading" className="text-xl">
+        Customer reviews
+      </h2>
+      <p className="text-sm text-charcoal-700">
+        Add real reviews customers sent you (with their permission). Visible ones appear on the
+        homepage.
+      </p>
+      <ul className="divide-y divide-beige-200 text-sm">
+        {data?.map((t) => (
+          <li key={t.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
+            <span className="max-w-xl">
+              “{t.quote}” — <span className="font-medium">{t.authorName}</span>
+              {t.rating ? ` · ${t.rating}/5` : ''}
+              {!t.isActive && <span className="text-charcoal-700"> · hidden</span>}
+            </span>
+            <span className="space-x-1 whitespace-nowrap">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => save.mutate({ ...t, isActive: !t.isActive })}
+              >
+                {t.isActive ? 'Hide' : 'Show'}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => remove.mutate(t.id)}>
+                Delete
+              </Button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="grid items-end gap-3 sm:grid-cols-[1fr_2fr_auto_auto]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate(
+            {
+              authorName: v.authorName.trim(),
+              quote: v.quote.trim(),
+              rating: v.rating ? Number(v.rating) : null,
+              sortOrder: data?.length ?? 0,
+              isActive: true,
+            },
+            { onSuccess: () => setV({ authorName: '', quote: '', rating: '' }) },
+          );
+        }}
+      >
+        <Field label="Customer name">
+          <Input
+            value={v.authorName}
+            onChange={(e) => setV({ ...v, authorName: e.target.value })}
+          />
+        </Field>
+        <Field label="Review">
+          <Input
+            value={v.quote}
+            onChange={(e) => setV({ ...v, quote: e.target.value })}
+            maxLength={600}
+          />
+        </Field>
+        <Field label="Stars">
+          <Select value={v.rating} onChange={(e) => setV({ ...v, rating: e.target.value })}>
+            <option value="">—</option>
+            {[5, 4, 3, 2, 1].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Button type="submit" disabled={!valid} loading={save.isPending}>
+          Add review
+        </Button>
+      </form>
+      {(save.isError || remove.isError) && (
+        <Alert tone="error">{errorText(save.error ?? remove.error)}</Alert>
+      )}
+    </section>
+  );
+}
+
 export function PromotionsPage() {
   const { can } = useAuth();
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Coupons and delivery" />
+      <AdminPageHeader title="Promotions" />
       {can('marketing:write') && <CouponsSection />}
+      {can('marketing:write') && <TestimonialsSection />}
       {can('settings:write') && <DeliverySection />}
     </div>
   );
