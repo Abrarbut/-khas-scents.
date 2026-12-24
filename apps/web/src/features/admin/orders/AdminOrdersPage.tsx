@@ -7,14 +7,50 @@ import {
   PAYMENT_STATUSES,
 } from '@khas/shared';
 import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { Spinner } from '@/components/ui/Spinner';
 import { OrderStatusBadge } from '@/features/orders/OrderStatusBadge';
+import { downloadFile } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 import { AdminPageHeader } from '../AdminLayout';
 import { useAdminOrders } from './api';
+
+function ExportButton({ filters }: { filters: Record<string, string | number | undefined> }) {
+  const [state, setState] = useState<{ busy: boolean; note?: string }>({ busy: false });
+  const { page: _page, ...query } = filters;
+  return (
+    <div className="flex items-center gap-2">
+      {state.note && <span className="text-xs text-charcoal-700">{state.note}</span>}
+      <Button
+        variant="outline"
+        size="sm"
+        loading={state.busy}
+        onClick={async () => {
+          setState({ busy: true });
+          try {
+            const day = new Date().toISOString().slice(0, 10);
+            const { truncated } = await downloadFile(
+              '/admin/orders/export.csv',
+              `orders-${day}.csv`,
+              query,
+            );
+            setState({
+              busy: false,
+              note: truncated ? 'Only the newest 10,000 orders were exported.' : undefined,
+            });
+          } catch (e) {
+            setState({ busy: false, note: e instanceof Error ? e.message : 'Export failed' });
+          }
+        }}
+      >
+        Export CSV
+      </Button>
+    </div>
+  );
+}
 
 export function AdminOrdersPage() {
   const [params, setParams] = useSearchParams();
@@ -37,7 +73,9 @@ export function AdminOrdersPage() {
 
   return (
     <div>
-      <AdminPageHeader title="Orders" />
+      <AdminPageHeader title="Orders">
+        <ExportButton filters={filters} />
+      </AdminPageHeader>
       <form
         className="mb-6 grid gap-3 sm:grid-cols-[1fr_200px_200px]"
         onSubmit={(e) => {
