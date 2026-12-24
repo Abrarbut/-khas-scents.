@@ -114,7 +114,7 @@ state.
 ## Phase 11 — Sales and financial analytics
 
 - [x] Dashboard metrics API with date filters — [ ] charts UI
-- [x] Cost of goods from issue snapshots; estimated gross profit — [ ] expenses
+- [x] Cost of goods from issue snapshots; estimated gross profit — [x] expenses (`/admin/expenses`, subtracted into an estimated operating profit)
 - [x] CSV export (orders, filter-aware, costs only with `finance:read`, spreadsheet-formula safe)
 - [x] Printable invoice / packing slip (admin) and customer "Order again"
 - **Acceptance:** figures match seeded fixtures; revenue ≠ profit labels.
