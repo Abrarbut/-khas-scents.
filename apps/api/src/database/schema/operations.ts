@@ -79,6 +79,8 @@ export const notifications = pgTable(
     payload: jsonb('payload'),
     status: notificationStatusEnum('status').notNull().default('queued'),
     error: text('error'),
+    /** Delivery attempts so far; dispatch gives up after a fixed number. */
+    attempts: integer('attempts').notNull().default(0),
     sentAt: tsCol('sent_at'),
     ...timestamps,
   },
