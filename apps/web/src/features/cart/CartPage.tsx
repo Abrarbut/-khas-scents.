@@ -34,7 +34,13 @@ export function CartPage() {
         <ul className="divide-y divide-beige-300 border-y border-beige-300">
           {lines.map((l) => (
             <li key={l.variantId} className="flex gap-4 py-5">
-              <Link to={`/perfumes/${l.perfumeSlug}`} className="w-20 shrink-0">
+              {/* Duplicate of the name link below: hidden from keyboard and screen readers. */}
+              <Link
+                to={`/perfumes/${l.perfumeSlug}`}
+                className="w-20 shrink-0"
+                tabIndex={-1}
+                aria-hidden
+              >
                 <div className="aspect-[4/5] overflow-hidden bg-cream-200">
                   <ProductImage
                     image={
