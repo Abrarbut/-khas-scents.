@@ -4,6 +4,7 @@ import {
   Gauge,
   LogOut,
   Package,
+  Receipt,
   Settings,
   ShoppingBag,
   Store,
@@ -40,6 +41,7 @@ const NAV: NavItem[] = [
     icon: Tag,
     permission: 'marketing:write',
   },
+  { to: '/admin/expenses', label: 'Expenses', icon: Receipt, permission: 'finance:read' },
   { to: '/admin/settings', label: 'Settings', icon: Settings, permission: 'settings:write' },
 ];
 
