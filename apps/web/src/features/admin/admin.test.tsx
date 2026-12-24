@@ -202,4 +202,21 @@ describe('admin area', () => {
       }),
     );
   });
+
+  it('prints an invoice from the order snapshot with the COD amount to collect', async () => {
+    mockApi({
+      '/me': { data: admin },
+      '/admin/orders/o1': { data: adminOrder },
+      '/settings/public': {
+        data: { 'store.name': 'Khas Scents', 'contact.phone': '0300 0000000' },
+      },
+    });
+    renderRoute('/admin/orders/o1/invoice');
+    const invoice = await screen.findByRole('article', {
+      name: `Invoice ${adminOrder.orderNumber}`,
+    });
+    expect(invoice).toHaveTextContent(adminOrder.shipping.name);
+    if (adminOrder.paymentMethod === 'cod') expect(invoice).toHaveTextContent(/collect/i);
+    expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
+  });
 });
