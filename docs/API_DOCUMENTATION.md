@@ -63,3 +63,87 @@ All `/admin/*` routes require authentication and `admin:access`.
 | GET    | `/admin/users?search=&role=&page=` | `customers:read`      | Paginated                                                  |
 | POST   | `/admin/users/:id/roles`           | `roles:write` (owner) | `{ role }`; cannot target yourself                         |
 | DELETE | `/admin/users/:id/roles/:role`     | `roles:write` (owner) | Last owner cannot be removed; `customer` cannot be removed |
+
+### Public catalogue and settings
+
+| Method | Path                      | Notes                                                                                                                                    |
+| ------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/perfumes`               | `q, category, gender, featured, newArrival, sizeMl, minPrice, maxPrice, sort (newest·price_asc·price_desc·popular·name), page, pageSize` |
+| GET    | `/perfumes/:slug`         | Active perfume with active sizes and images                                                                                              |
+| GET    | `/perfumes/:slug/related` | Same category / family                                                                                                                   |
+| GET    | `/search?q=`              | Same filters as `/perfumes`, `q` required                                                                                                |
+| GET    | `/categories`, `/sizes`   | Active categories; sizes in use                                                                                                          |
+| GET    | `/settings`               | Public settings only (contact, social, enabled payment methods, bank transfer details)                                                   |
+
+### Cart and checkout (authenticated)
+
+| Method | Path                        | Body / notes                                                                                                                                                                                                                          |
+| ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/cart`                     | Lines with live prices and `issue` (`unavailable`, `below_minimum`, `above_maximum`)                                                                                                                                                  |
+| PUT    | `/cart`                     | `{ items: [{ variantId, quantity }] }` — replaces the cart (used to mirror the browser cart at checkout)                                                                                                                              |
+| POST   | `/cart/items`               | `{ variantId, quantity }` — adds to an existing line                                                                                                                                                                                  |
+| PATCH  | `/cart/items/:id`           | `{ quantity }`                                                                                                                                                                                                                        |
+| DELETE | `/cart/items/:id`           |                                                                                                                                                                                                                                       |
+| POST   | `/cart/merge`               | `{ items }` — adds guest items, clamped to size limits; invalid sizes skipped                                                                                                                                                         |
+| POST   | `/cart/quote`               | `{ couponCode?, city? }` → subtotal, discount, delivery, grand total, `couponError`                                                                                                                                                   |
+| POST   | `/orders`                   | Header `Idempotency-Key` (16–100 chars) required. `{ addressId \| address, saveAddress?, paymentMethod, couponCode?, customerNotes? }`. `201` new, `200` + `Idempotent-Replayed: true` on retry. Prices from the browser are ignored. |
+| GET    | `/orders`                   | Own orders, paginated                                                                                                                                                                                                                 |
+| GET    | `/orders/:id`               | Customer-safe view: items, totals, shipping, customer-visible timeline, payment. Other users' orders → `404`                                                                                                                          |
+| POST   | `/orders/:id/cancel`        | `{ reason? }` — only while `pending`                                                                                                                                                                                                  |
+| POST   | `/orders/:id/payment-proof` | `{ reference, proofUrl? }` — bank transfer only; sets payment to `pending_verification`                                                                                                                                               |
+
+Checkout errors: `409 CART_ISSUES` (with lines), `409 COD_LIMIT`, `400` invalid coupon or empty cart.
+
+### Admin — catalogue, marketing, settings
+
+| Method                | Path                                                                      | Permission        |
+| --------------------- | ------------------------------------------------------------------------- | ----------------- |
+| GET/POST/PATCH        | `/admin/perfumes`, `/admin/perfumes/:id`                                  | `catalog:write`   |
+| POST                  | `/admin/perfumes/:id/archive`, `/restore`                                 | `catalog:write`   |
+| POST/PATCH            | `/admin/perfumes/:id/variants`, `/admin/variants/:id`                     | `catalog:write`   |
+| POST/DELETE           | `/admin/perfumes/:id/images`, `/images/upload` (raw JPEG/PNG/WebP ≤ 5 MB) | `catalog:write`   |
+| GET/POST/PATCH/DELETE | `/admin/categories`, `/admin/size-presets`                                | `catalog:write`   |
+| GET/POST/PUT/DELETE   | `/admin/coupons`                                                          | `marketing:write` |
+| GET/POST/PUT/DELETE   | `/admin/delivery-rules`                                                   | `settings:write`  |
+| GET/PATCH             | `/admin/settings`                                                         | `settings:write`  |
+
+Updates that carry `version` return `409` with `details.reason = "VERSION_MISMATCH"` when stale. Coupons used on any order cannot be deleted or renamed.
+
+### Admin — orders
+
+| Method | Path                           | Permission                       | Notes                                                                               |
+| ------ | ------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------- |
+| GET    | `/admin/orders`                | `orders:read`                    | `status, paymentStatus, paymentMethod, q (number/name/phone/email), from, to, sort` |
+| GET    | `/admin/orders/:id`            | `orders:read`                    | Includes admin notes, full history, reservations, batches, `allowedTransitions`     |
+| POST   | `/admin/orders/:id/transition` | `orders:write`                   | `{ to, note?, customerVisible?, courierName?, trackingNumber? }`                    |
+| PATCH  | `/admin/orders/:id`            | `orders:write`                   | `{ adminNotes?, courierName?, trackingNumber? }`                                    |
+| POST   | `/admin/orders/:id/payment`    | `orders:write` + `finance:write` | `{ status: paid·failed·refunded·unpaid, reference?, note? }`                        |
+
+Transition side effects (one transaction): `confirmed` reserves materials with the active formula (all-or-nothing, `422 INSUFFICIENT_STOCK` lists every shortfall; `409 NO_ACTIVE_FORMULA`); `in_production` creates one batch per line and issues the reserved materials; `quality_check` needs every batch finished; `packaging` needs every batch QC-passed; `shipped` needs courier and tracking; `cancelled` needs a reason, releases reservations, cancels open batches and returns coupon usage. Key statuses email the customer.
+
+### Admin — inventory, formulas, production
+
+| Method         | Path                                                                                                                              | Permission                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| GET            | `/admin/inventory-items?search=&materialType=&lowStock=`                                                                          | `inventory:read`                   |
+| POST/PATCH     | `/admin/inventory-items`, `/:id` (stock and unit are not editable)                                                                | `inventory:write`                  |
+| GET/POST/PATCH | `/admin/suppliers`                                                                                                                | `inventory:read` / `write`         |
+| GET            | `/admin/purchases`, `/:id`                                                                                                        | `inventory:write` + `finance:read` |
+| POST           | `/admin/purchases` — `{ supplierId?, reference?, purchaseDate, items: [{ itemId, quantity, unit, unitCost }] }`                   | `inventory:write`                  |
+| POST           | `/admin/inventory/adjustments` — `{ itemId, type: adjustment·correction·wastage, quantityChange, reason }`                        | `inventory:write`                  |
+| GET            | `/admin/inventory/transactions?itemId=&type=&orderId=&batchId=&from=&to=`                                                         | `inventory:read`                   |
+| GET/POST       | `/admin/perfumes/:id/formulas`                                                                                                    | `formulas:read` / `write`          |
+| GET/PUT        | `/admin/formulas/:id` (PUT drafts only, with `version`)                                                                           | `formulas:read` / `write`          |
+| POST           | `/admin/formulas/:id/duplicate`, `/activate`, `/archive`                                                                          | `formulas:write`                   |
+| GET/PUT        | `/admin/variants/:id/packaging`                                                                                                   | `formulas:read` / `write`          |
+| GET            | `/admin/variants/:id/requirements?units=`                                                                                         | `formulas:read`                    |
+| GET            | `/admin/perfumes/:id/capacity`                                                                                                    | `formulas:read`                    |
+| GET            | `/admin/production-batches?status=&orderId=`, `/:id`                                                                              | `production:read`                  |
+| POST           | `/admin/production-batches/:id/finish` — `{ actuals: [{ itemId, actualQty }], wastage: [{ itemId, quantity, reason? }], notes? }` | `production:write`                 |
+| POST           | `/admin/production-batches/:id/quality-check` — `{ result: pass·fail, notes? }`                                                   | `production:write`                 |
+
+Unit costs (`avgUnitCost`, `unitCost`, batch `materialCost`) are only returned to users with `finance:read`. Formulas are never exposed on public routes.
+
+### Admin — analytics
+
+`GET /admin/analytics/summary?from=&to=` (default last 30 days) → order counts by status, top perfumes, daily series, low stock, production queue; `finance` (revenue, paid revenue, discounts, average order value, material cost and gross margin of completed production) is `null` without `finance:read`.
