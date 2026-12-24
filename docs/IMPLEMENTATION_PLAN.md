@@ -108,7 +108,7 @@ state.
 
 - [x] Batches per order item, QC records (pass/fail rework loop)
 - [x] Completion with actual usage, wastage, returns reconciliation
-- [ ] Post-start cancellation reconciliation workflow (today: open batches are cancelled; leftovers are returned with a manual adjustment)
+- [x] Post-start cancellation reconciliation workflow (`POST /admin/production-batches/:id/close-cancelled`: reusable materials return to stock, the rest is wastage)
 - **Acceptance:** spec test H passes.
 
 ## Phase 11 — Sales and financial analytics
