@@ -132,7 +132,7 @@ state.
 - [x] Dependency audit (prod: clean; dev: 1 moderate esbuild via drizzle-kit, dev-server only), CORS exposed-headers fix — [ ] upload validation review
 - [x] Accessibility pass (contrast measured against tokens: faded text ≥75%, small gold text gold-700; field descriptions; labelled action columns; duplicate links out of tab order) — [ ] screen-reader run on a real device
 - [x] Query/index review (migration 0004: wastage/QC by batch, batches by status+completed_at; others already covered)
-- [ ] Split vendor chunks (main bundle ≈ 250 kB gzip; admin is already lazy-loaded)
+- [x] Split vendor chunks (app 24 kB gzip + react 99 / supabase 57 / vendor 63 kB, cached across deploys; admin lazy-loaded)
 
 ## Phase 14 — Full testing and deployment
 
