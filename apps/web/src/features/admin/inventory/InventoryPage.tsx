@@ -9,7 +9,7 @@ import { Select } from '@/components/ui/Select';
 import { Spinner } from '@/components/ui/Spinner';
 import { useAuth } from '@/features/auth/useAuth';
 import { ApiClientError } from '@/lib/api';
-import { formatMoney } from '@/lib/format';
+import { formatDate, formatMoney } from '@/lib/format';
 import { AdminPageHeader } from '../AdminLayout';
 import {
   useAdjustStock,
@@ -19,7 +19,7 @@ import {
   useSuppliers,
   type InventoryItem,
 } from './api';
-import { localDay } from '@/lib/dates';
+import { localDay, localDaysAgo } from '@/lib/dates';
 
 const QTY = /^-?\d{1,10}(\.\d{1,4})?$/;
 const label = (s: string) => s.replace(/_/g, ' ');
@@ -33,6 +33,17 @@ type Panel =
   | { kind: 'adjust'; item: InventoryItem }
   | null;
 
+/** Expiry label: red when expired, amber within 30 days (local calendar dates). */
+function ExpiryNote({ date }: { date: string | null }) {
+  if (!date) return null;
+  const today = localDay();
+  const soon = localDaysAgo(-30);
+  if (date < today)
+    return <span className="ml-2 font-medium text-red-800">Expired {formatDate(date)}</span>;
+  if (date <= soon) return <span className="ml-2 text-amber-800">Expires {formatDate(date)}</span>;
+  return <span className="ml-2">Expires {formatDate(date)}</span>;
+}
+
 function NewItemForm({ onDone }: { onDone: () => void }) {
   const create = useCreateItem();
   const [v, setV] = useState({
@@ -41,13 +52,14 @@ function NewItemForm({ onDone }: { onDone: () => void }) {
     materialType: 'fragrance_oil' as MaterialType,
     unit: 'ml' as Unit,
     minStockThreshold: '0',
+    expiryDate: '',
   });
   return (
     <form
-      className="grid gap-3 sm:grid-cols-5"
+      className="grid gap-3 sm:grid-cols-6"
       onSubmit={(e) => {
         e.preventDefault();
-        create.mutate(v, { onSuccess: onDone });
+        create.mutate({ ...v, expiryDate: v.expiryDate || null }, { onSuccess: onDone });
       }}
     >
       <Field label="SKU" required>
@@ -84,12 +96,19 @@ function NewItemForm({ onDone }: { onDone: () => void }) {
           onChange={(e) => setV({ ...v, minStockThreshold: e.target.value })}
         />
       </Field>
+      <Field label="Expiry date" hint="Optional">
+        <Input
+          type="date"
+          value={v.expiryDate}
+          onChange={(e) => setV({ ...v, expiryDate: e.target.value })}
+        />
+      </Field>
       {create.isError && (
-        <Alert tone="error" className="sm:col-span-5">
+        <Alert tone="error" className="sm:col-span-6">
           {errorText(create.error)}
         </Alert>
       )}
-      <div className="flex gap-2 sm:col-span-5">
+      <div className="flex gap-2 sm:col-span-6">
         <Button type="submit" loading={create.isPending}>
           Add material
         </Button>
@@ -364,6 +383,7 @@ export function InventoryPage() {
                     <p className="text-xs text-charcoal-700">
                       {i.sku} · {label(i.materialType)}
                       {i.isLowStock && <span className="ml-2 text-red-800">Low stock</span>}
+                      <ExpiryNote date={i.expiryDate} />
                     </p>
                   </td>
                   <td className="p-3 text-right">
