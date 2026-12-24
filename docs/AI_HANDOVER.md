@@ -59,6 +59,7 @@ Phase 13 hardening / Phase 14 deployment preparation.
   table accessibility, vendor chunk splitting.
 - Dates are Pakistan business days everywhere (D-026); dashboard period
   presets and date range.
+- Optional material expiry dates (set on create; red when expired, amber within 30 days).
 - Low-stock email to `ADMIN_NOTIFICATION_EMAIL` when an item crosses its
   threshold (once per crossing, via the outbox).
 
@@ -151,7 +152,7 @@ package), `pnpm build`, `vite preview` smoke of the built web app.
 shared 39 · api 187 in 30 files (unit + integration against Postgres,
 incl. spec scenarios A–H for reservation, shortfall, concurrency,
 cancellation, pinned formula, idempotent issue, reconciliation/QC,
-invalid transitions) · web 71 in 18 files.
+invalid transitions) · web 72 in 18 files.
 
 ## Tests Failing
 
