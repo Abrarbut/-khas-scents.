@@ -60,7 +60,7 @@ state.
 - [x] Admin CRUD categories, size presets
 - [x] Variants: custom ml sizes, price/discount, order limits
 - [x] Image upload to Supabase Storage (type/size validation) — needs bucket + service key to run
-- [x] Admin UI screens: products (details, sizes, images by URL), formula versions, packaging, capacity, coupons, delivery rules, store settings — [ ] categories/size presets UI, image file upload UI
+- [x] Admin UI screens: products (details, sizes, images by URL), formula versions, packaging, capacity, coupons, delivery rules, store settings , categories and size presets, customers and team roles — [ ] image file upload UI (needs Supabase Storage bucket)
 - **Acceptance:** custom 40 ml variant can be created and bought;
   archiving keeps order history intact.
 
