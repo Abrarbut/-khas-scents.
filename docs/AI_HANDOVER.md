@@ -2,7 +2,7 @@
 
 ## Last Updated
 
-2026-12-25 (overnight autonomous session)
+2026-12-25 03:45 PKT (overnight autonomous session)
 
 ## Current Project Status
 
@@ -12,11 +12,13 @@ reservation with pinned formula) → production (issue, reconciliation,
 QC) → dispatch → delivery, plus inventory, formulas, coupons, delivery
 rules, analytics and email notifications (outbox). The customer
 storefront covers browsing, auth, account, cart, checkout and order
-tracking. **The admin web UI is the main missing piece.**
+tracking. The admin web UI now covers every back-office flow (see below).
+What remains is owner configuration (credentials, real business data),
+Playwright E2E and deployment.
 
 ## Current Phase
 
-Admin dashboard web UI (spans Phases 4, 6, 7, 8, 10, 11 UI items).
+Phase 13 hardening / Phase 14 deployment preparation.
 
 ## Completed Features
 
@@ -39,26 +41,42 @@ Admin dashboard web UI (spans Phases 4, 6, 7, 8, 10, 11 UI items).
 - Phase 11: `GET /admin/analytics/summary` (finance figures gated).
 - Phase 12: email templates, log/Resend providers, transactional outbox
   with `SKIP LOCKED` dispatcher and retries.
+- Admin web UI (lazy-loaded at `/admin`, nav filtered by permission):
+  dashboard (incl. expenses and estimated operating profit), orders
+  (filters, CSV export, detail with transitions/shortfalls, payment, notes,
+  printable invoice), production batches (finish, QC, close-out of
+  cancelled batches), inventory (items, purchases, adjustments, ledger),
+  products (details, sizes/prices, images by URL or upload, formula
+  versions editor, packaging, capacity), categories and size presets,
+  promotions (coupons, delivery rules, customer reviews), expenses,
+  customers and team roles, store settings (contact, payments, bank).
+- Customer: "Order again" (`GET /orders/:id/reorder`), real homepage
+  (featured, new arrivals, best sellers by delivered units, categories,
+  reviews, WhatsApp) where each section hides when empty.
+- Hardening: CSV formula-injection guard, CORS exposed headers, payment
+  webhook signature boundary (disabled), production indexes (0004),
+  dependency audit, admin table accessibility.
 
 ## Work In Progress
 
-None mid-edit. Next is the admin UI.
+None mid-edit.
 
 ## Next Recommended Task
 
-1. `apps/web/src/features/admin/AdminLayout.tsx` (sidebar by permission,
-   `RequireStaff`), route `/admin`.
-2. Dashboard page from `/admin/analytics/summary`.
-3. Orders list + detail with transition buttons from `allowedTransitions`,
-   showing `INSUFFICIENT_STOCK` shortfalls clearly.
-4. Production batches (finish form, QC), inventory (list, purchase,
-   adjustment, ledger), formulas editor, products CRUD, coupons, settings.
+1. With the owner: create the Supabase project and fill `.env` files
+   (see "Needs the Owner"), then run through the whole flow once by hand.
+2. Playwright E2E for the spec §19.4 flow (browsers need downloading).
+3. Deploy (API on Render/Railway, web on Cloudflare Pages, Supabase prod),
+   set `TRUST_PROXY`, `CORS_ORIGINS`, `FRONTEND_URL`, run migrations.
+4. Nice to have: vendor chunk splitting (main bundle ≈ 241 kB gzip),
+   sales charts, per-perfume/category analytics filters, Redis rate-limit
+   store if scaled out.
 
 ## Pending Tasks
 
-See `docs/IMPLEMENTATION_PLAN.md` (unchecked items), notably: admin UI,
-printable invoice, reorder, expenses, CSV export, post-start cancellation
-workflow, homepage sections review, Playwright E2E, deployment.
+See `docs/IMPLEMENTATION_PLAN.md` (unchecked items): GitHub CI first run,
+WhatsApp Business API boundary, accessibility pass on the storefront,
+vendor chunks, Redis store, Playwright E2E, deployment, smoke tests.
 
 ## Needs the Owner (skipped — require credentials or decisions)
 
@@ -76,8 +94,11 @@ workflow, homepage sections review, Playwright E2E, deployment.
   transfer needs proof; everything made to order; delivery by city +
   default + free threshold; weighted-average costing; cannot confirm when
   stock is short; role list; admin-managed testimonials.
-- Real bank account details, contact numbers, prices and formulas must be
-  entered by the client in admin settings — none were invented.
+- Real bank account details, contact numbers, prices, formulas and
+  customer reviews must be entered by the client in admin — none were
+  invented. Expense categories are suggestions only (free text allowed).
+- **Payment gateway** choice (JazzCash / Easypaisa / card): needed before
+  `PAYMENT_WEBHOOK_SECRET` and an adapter (D-024).
 
 ## Known Bugs and Risks
 
@@ -86,12 +107,17 @@ workflow, homepage sections review, Playwright E2E, deployment.
   materials. Until they do, issued materials stay out of stock.
 - The notification dispatcher runs in-process (every 15 s). With several
   API instances it is safe (`SKIP LOCKED`) but each instance polls.
-- Rate limiting uses the in-memory store unless Redis is configured.
+- Rate limiting uses the in-memory store (D-023); fine for one instance.
+- `pnpm audit`: production deps clean; one moderate dev-only advisory
+  (esbuild ≤0.24 via drizzle-kit → @esbuild-kit). It affects esbuild's
+  dev server, which this project does not use. Re-check when drizzle-kit
+  updates.
+- Orders CSV is capped at 10,000 rows (`X-Export-Truncated`).
 - Every new table needs RLS; `tests/database-security.test.ts` guards it.
 
 ## Architecture Decisions
 
-See `docs/DECISIONS.md` (D-001 … D-022). Notable implementation choices
+See `docs/DECISIONS.md` (D-001 … D-025). Notable implementation choices
 this session:
 
 - Requirements are rounded **up** to 4 decimals when reserving (`qtyCeil`)
@@ -109,17 +135,18 @@ this session:
 | 0001_initial_schema          | yes                      |
 | 0002_security_rls_and_ledger | yes                      |
 | 0003_notification_attempts   | yes                      |
+| 0004_production_indexes      | yes                      |
 
-## Tests Executed (2026-12-25, ~03:00 PKT)
+## Tests Executed (2026-12-25, ~03:45 PKT)
 
 `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 
 ## Tests Passing
 
-shared 35 · api 163 (unit + integration against Postgres, incl. spec
-scenarios A–H for reservation, shortfall, concurrency, cancellation,
-pinned formula, idempotent issue, reconciliation/QC, invalid transitions)
-· web 45.
+shared 39 · api 183 in 29 files (unit + integration against Postgres,
+incl. spec scenarios A–H for reservation, shortfall, concurrency,
+cancellation, pinned formula, idempotent issue, reconciliation/QC,
+invalid transitions) · web 66 in 16 files.
 
 ## Tests Failing
 
@@ -127,7 +154,8 @@ None.
 
 ## Build Status
 
-`pnpm build` last verified in Phase 1–2; run again before deploying.
+`pnpm build` passes (2026-12-25 03:45). Web main chunk 823 kB
+(241 kB gzip); admin pages are separate lazy chunks.
 
 ## Deployment Status
 
