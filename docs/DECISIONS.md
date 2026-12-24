@@ -228,3 +228,12 @@ packaging → ready_for_dispatch → shipped → delivered`, and `cancelled`.
 - `perfumes.popularity_score` increases by the units of each order when it
   is marked delivered, so "Best sellers" reflects completed sales rather
   than views or abandoned orders.
+
+## D-026 — Dates mean Pakistan business days
+
+- **Status:** Accepted
+- Date filters (`from`/`to` as YYYY-MM-DD) on analytics, orders and the
+  inventory ledger cover whole days in Pakistan time (UTC+05:00, no
+  daylight saving): a day runs 19:00 UTC to 19:00 UTC. The browser uses
+  its local calendar date for defaults, so an order placed at 02:00 PKT
+  counts on that day, not the previous UTC day.
