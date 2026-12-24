@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { authenticate, authorize } from './middleware/authenticate.js';
 import { rateLimits } from './middleware/rate-limit.js';
+import { cartRouter } from './modules/cart/cart.routes.js';
+import { customerOrdersRouter } from './modules/orders/customer-orders.routes.js';
 import { accountRouter } from './modules/account/account.routes.js';
 import { adminCatalogRouter } from './modules/catalog/catalog.admin.routes.js';
 import { publicCatalogRouter } from './modules/catalog/catalog.public.routes.js';
@@ -19,6 +21,8 @@ export function apiRouter(): Router {
 
   // Customer routes
   v1.use('/me', rateLimits.public(), accountRouter);
+  v1.use('/cart', rateLimits.public(), cartRouter);
+  v1.use('/orders', rateLimits.public(), customerOrdersRouter);
 
   // Admin routes: authentication + staff access on the whole group.
   const admin = Router();
