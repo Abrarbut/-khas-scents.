@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticate, authorize } from './middleware/authenticate.js';
 import { rateLimits } from './middleware/rate-limit.js';
 import { accountRouter } from './modules/account/account.routes.js';
+import { publicCatalogRouter } from './modules/catalog/catalog.public.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { adminUsersRouter } from './modules/users/users.routes.js';
 
@@ -9,6 +10,9 @@ import { adminUsersRouter } from './modules/users/users.routes.js';
 export function apiRouter(): Router {
   const v1 = Router();
   v1.use('/health', healthRouter);
+
+  // Public catalogue (no authentication)
+  v1.use(publicCatalogRouter);
 
   // Customer routes
   v1.use('/me', rateLimits.public(), accountRouter);
