@@ -1,5 +1,8 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { StorefrontLayout } from '@/components/layout/StorefrontLayout';
+import { CartPage } from '@/features/cart/CartPage';
+import { ProductPage } from '@/features/catalog/pages/ProductPage';
+import { ShopPage } from '@/features/catalog/pages/ShopPage';
 import { AccountPage } from '@/features/account/AccountPage';
 import { RequireAuth } from '@/features/auth/guards';
 import { AuthCallbackPage } from '@/features/auth/pages/AuthCallbackPage';
@@ -15,6 +18,9 @@ export const routes: RouteObject[] = [
     element: <StorefrontLayout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'shop', element: <ShopPage /> },
+      { path: 'perfumes/:slug', element: <ProductPage /> },
+      { path: 'cart', element: <CartPage /> },
       { path: 'sign-in', element: <SignInPage /> },
       { path: 'sign-up', element: <SignUpPage /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
