@@ -210,7 +210,7 @@ describe('admin area', () => {
     mockApi({
       '/me': { data: admin },
       '/admin/orders/o1': { data: adminOrder },
-      '/settings/public': {
+      '/settings': {
         data: { 'store.name': 'Khas Scents', 'contact.phone': '0300 0000000' },
       },
     });
@@ -219,6 +219,7 @@ describe('admin area', () => {
       name: `Invoice ${adminOrder.orderNumber}`,
     });
     expect(invoice).toHaveTextContent(adminOrder.shipping.name);
+    expect(invoice).toHaveTextContent('0300 0000000');
     if (adminOrder.paymentMethod === 'cod') expect(invoice).toHaveTextContent(/collect/i);
     expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
   });
