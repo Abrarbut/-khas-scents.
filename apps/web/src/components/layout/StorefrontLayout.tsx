@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router';
+import { WhatsAppFloat } from '@/components/whatsapp/WhatsAppFloat';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 
@@ -16,6 +17,7 @@ export function StorefrontLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <WhatsAppFloat />
     </div>
   );
 }
