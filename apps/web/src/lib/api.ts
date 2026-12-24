@@ -25,6 +25,8 @@ export function setTokenGetter(fn: TokenGetter) {
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
+  /** Raw binary body (e.g. an image file); sent with its own type. */
+  file?: Blob;
   query?: Record<string, string | number | boolean | undefined | null>;
   headers?: Record<string, string>;
   signal?: AbortSignal;
@@ -42,6 +44,7 @@ async function send(path: string, opts: RequestOptions = {}) {
   const token = await getToken();
   const headers: Record<string, string> = { Accept: 'application/json', ...opts.headers };
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (opts.file) headers['Content-Type'] = opts.file.type || 'application/octet-stream';
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res: Response;
@@ -49,7 +52,7 @@ async function send(path: string, opts: RequestOptions = {}) {
     res = await fetch(buildUrl(path, opts.query), {
       method: opts.method ?? 'GET',
       headers,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      body: opts.file ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
       signal: opts.signal,
     });
   } catch (err) {
@@ -112,6 +115,13 @@ export async function downloadFile(
 }
 
 export const api = {
+  async upload<T>(
+    path: string,
+    file: Blob,
+    opts?: Omit<RequestOptions, 'method' | 'body' | 'file'>,
+  ): Promise<T> {
+    return (await send(path, { ...opts, method: 'POST', file }))?.data as T;
+  },
   async get<T>(path: string, opts?: Omit<RequestOptions, 'method' | 'body'>): Promise<T> {
     return (await send(path, opts))?.data as T;
   },
