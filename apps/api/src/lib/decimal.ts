@@ -22,3 +22,6 @@ export const sum = (values: DecimalInput[]): Dec =>
 
 export const max = (a: DecimalInput, b: DecimalInput): Dec => D.max(a, b);
 export const min = (a: DecimalInput, b: DecimalInput): Dec => D.min(a, b);
+
+/** Rounds a material requirement UP to ledger precision, so stock is never under-reserved. */
+export const qtyCeil = (v: DecimalInput): string => dec(v).toDecimalPlaces(4, D.ROUND_UP).toFixed(4);

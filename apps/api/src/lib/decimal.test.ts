@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dec, money, qty, sum } from './decimal.js';
+import { dec, money, qty, qtyCeil, sum } from './decimal.js';
 
 describe('decimal helpers', () => {
   it('avoids floating point errors', () => {
@@ -15,5 +15,10 @@ describe('decimal helpers', () => {
   });
   it('sums mixed inputs', () => {
     expect(sum(['1.10', 2, dec('3.3')]).toString()).toBe('6.4');
+  });
+  it('rounds requirements up, never down', () => {
+    expect(qtyCeil('0.00001')).toBe('0.0001');
+    expect(qtyCeil('1.23450')).toBe('1.2345');
+    expect(qtyCeil('-1.00001')).toBe('-1.0001');
   });
 });
