@@ -96,16 +96,16 @@ Checkout errors: `409 CART_ISSUES` (with lines), `409 COD_LIMIT`, `400` invalid 
 
 ### Admin — catalogue, marketing, settings
 
-| Method                | Path                                                                      | Permission        |
-| --------------------- | ------------------------------------------------------------------------- | ----------------- |
-| GET/POST/PATCH        | `/admin/perfumes`, `/admin/perfumes/:id`                                  | `catalog:write`   |
-| POST                  | `/admin/perfumes/:id/archive`, `/restore`                                 | `catalog:write`   |
-| POST/PATCH            | `/admin/perfumes/:id/variants`, `/admin/variants/:id`                     | `catalog:write`   |
-| POST/DELETE           | `/admin/perfumes/:id/images`, `/images/upload` (raw JPEG/PNG/WebP ≤ 5 MB) | `catalog:write`   |
-| GET/POST/PATCH/DELETE | `/admin/categories`, `/admin/size-presets`                                | `catalog:write`   |
-| GET/POST/PUT/DELETE   | `/admin/coupons`                                                          | `marketing:write` |
-| GET/POST/PUT/DELETE   | `/admin/delivery-rules`                                                   | `settings:write`  |
-| GET/PATCH             | `/admin/settings`                                                         | `settings:write`  |
+| Method                | Path                                                                                                              | Permission        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------- |
+| GET/POST/PATCH        | `/admin/perfumes`, `/admin/perfumes/:id`                                                                          | `catalog:write`   |
+| POST                  | `/admin/perfumes/:id/archive`, `/restore`                                                                         | `catalog:write`   |
+| POST/PATCH            | `/admin/perfumes/:id/variants`, `/admin/variants/:id`                                                             | `catalog:write`   |
+| POST, PATCH/DELETE    | `/admin/perfumes/:id/images`, `/admin/perfumes/:id/images/upload` (raw JPEG/PNG/WebP ≤ 5 MB), `/admin/images/:id` | `catalog:write`   |
+| GET/POST/PATCH/DELETE | `/admin/categories`, `/admin/size-presets`                                                                        | `catalog:write`   |
+| GET/POST/PUT/DELETE   | `/admin/coupons`                                                                                                  | `marketing:write` |
+| GET/POST/PUT/DELETE   | `/admin/delivery-rules`                                                                                           | `settings:write`  |
+| GET/PATCH             | `/admin/settings`                                                                                                 | `settings:write`  |
 
 Updates that carry `version` return `409` with `details.reason = "VERSION_MISMATCH"` when stale. Coupons used on any order cannot be deleted or renamed.
 
