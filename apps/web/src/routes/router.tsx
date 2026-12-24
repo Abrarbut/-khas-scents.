@@ -114,6 +114,14 @@ export const routes: RouteObject[] = [
         path: 'products/:id',
         lazy: page(() => import('@/features/admin/products/ProductEditPage'), 'ProductEditPage'),
       },
+      {
+        path: 'promotions',
+        lazy: page(() => import('@/features/admin/settings/PromotionsPage'), 'PromotionsPage'),
+      },
+      {
+        path: 'settings',
+        lazy: page(() => import('@/features/admin/settings/SettingsPage'), 'SettingsPage'),
+      },
     ],
   },
 ];
