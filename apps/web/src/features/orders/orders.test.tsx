@@ -166,4 +166,49 @@ describe('customer orders', () => {
     renderRoute('/account/orders/nope');
     expect(await screen.findByText('Order not found')).toBeInTheDocument();
   });
+
+  it('orders again, adding still-available items and naming the rest', async () => {
+    mockApi({
+      '/me': { data: meFixture() },
+      '/orders/o1': { data: order({ status: 'delivered', paymentMethod: 'cod' }) },
+      '/orders/o1/reorder': {
+        data: [
+          {
+            variantId: 'v1',
+            perfumeSlug: 'oud-noir',
+            perfumeName: 'Oud Noir',
+            variantLabel: 'Medium',
+            volumeMl: '50.00',
+            unitPrice: '1500.00',
+            imageUrl: null,
+            quantity: 2,
+            minOrderQty: 1,
+            maxOrderQty: null,
+            available: true,
+          },
+          {
+            variantId: 'v2',
+            perfumeSlug: 'old',
+            perfumeName: 'Retired Rose',
+            variantLabel: 'Small',
+            volumeMl: '30.00',
+            unitPrice: '900.00',
+            imageUrl: null,
+            quantity: 1,
+            minOrderQty: 1,
+            maxOrderQty: null,
+            available: false,
+          },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    renderRoute('/account/orders/o1');
+    await user.click(await screen.findByRole('button', { name: 'Order again' }));
+    expect(await screen.findByText(/no longer available: retired rose/i)).toBeInTheDocument();
+    const { useCartStore } = await import('@/stores/cart');
+    expect(useCartStore.getState().lines).toEqual([
+      expect.objectContaining({ variantId: 'v1', quantity: 2 }),
+    ]);
+  });
 });
