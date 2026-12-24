@@ -19,10 +19,11 @@ import {
   useSuppliers,
   type InventoryItem,
 } from './api';
+import { localDay } from '@/lib/dates';
 
 const QTY = /^-?\d{1,10}(\.\d{1,4})?$/;
 const label = (s: string) => s.replace(/_/g, ' ');
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDay();
 const errorText = (e: unknown) =>
   e instanceof ApiClientError ? e.message : 'Something went wrong.';
 
