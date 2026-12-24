@@ -316,22 +316,26 @@ function VariantsSection({ perfume }: { perfume: AdminPerfume }) {
         Sizes and prices
       </h2>
       {perfume.variants.length > 0 ? (
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase text-charcoal-700">
-            <tr>
-              <th className="py-1">Size</th>
-              <th className="py-1">Price (Rs.)</th>
-              <th className="py-1">Sale price</th>
-              <th className="py-1">Status</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {perfume.variants.map((x) => (
-              <VariantRow key={`${x.id}-${x.version}`} variant={x} />
-            ))}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs uppercase text-charcoal-700">
+              <tr>
+                <th className="py-1">Size</th>
+                <th className="py-1">Price (Rs.)</th>
+                <th className="py-1">Sale price</th>
+                <th className="py-1">Status</th>
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {perfume.variants.map((x) => (
+                <VariantRow key={`${x.id}-${x.version}`} variant={x} />
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <p className="text-sm text-charcoal-700">No sizes yet.</p>
       )}
