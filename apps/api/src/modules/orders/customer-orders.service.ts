@@ -3,6 +3,7 @@ import { db } from '../../database/client.js';
 import { orderItems, orders, payments } from '../../database/schema/index.js';
 import { ConflictError, NotFoundError } from '../../lib/errors.js';
 import { offsetFor } from '../../lib/http.js';
+import { reverseCoupon } from './admin-orders.service.js';
 import { customerOrder } from './orders.dto.js';
 import { loadOrderParts, lockOrder, transitionOrder } from './orders.repository.js';
 
@@ -80,6 +81,7 @@ export async function cancelMyOrder(userId: string, orderId: string, reason?: st
       note: reason ?? 'Cancelled by customer',
       extra: { cancelledReason: reason ?? 'Cancelled by customer' },
     });
+    await reverseCoupon(tx, o);
   });
   return getMyOrder(userId, orderId);
 }
