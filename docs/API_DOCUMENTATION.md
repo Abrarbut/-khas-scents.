@@ -165,6 +165,10 @@ Unit costs (`avgUnitCost`, `unitCost`, batch `materialCost`) are only returned t
 `GET /testimonials` — up to 12 active reviews `{ id, authorName, quote, rating }`, ordered by `sortOrder`; cached 5 minutes.
 `GET|POST /admin/testimonials`, `PUT|DELETE /admin/testimonials/:id` (`marketing:write`) — `{ authorName, quote, rating? (1–5), sortOrder, isActive }`. Audited. Only enter real reviews shared with permission.
 
+## Notifications
+
+Emails are queued in the `notifications` outbox inside the same transaction as the change and sent by the dispatcher. Templates: `order_placed` (customer), `admin_new_order` and `low_stock` (to `ADMIN_NOTIFICATION_EMAIL`, skipped when unset), `order_status` (customer, for confirmed, in production, ready for dispatch, shipped, delivered, cancelled). `low_stock` fires once when an active item's available quantity drops from above to at-or-below its `minStockThreshold` (> 0).
+
 ## Dates
 
 All `from`/`to` date filters (analytics, admin orders and CSV, inventory ledger) are whole **Pakistan business days** (UTC+05:00): `to=2026-12-25` includes orders up to 2026-12-25 23:59:59 PKT. Expense `incurredOn` is a plain calendar date. See D-026.
