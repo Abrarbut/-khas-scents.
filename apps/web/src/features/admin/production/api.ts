@@ -99,3 +99,10 @@ export const useQualityCheck = (id: string) =>
   useBatchMutation(id, (input: { result: 'pass' | 'fail'; notes?: string | null }) =>
     api.post(`/admin/production-batches/${id}/quality-check`, input),
   );
+
+export const useCloseCancelled = (id: string) =>
+  useBatchMutation(
+    id,
+    (input: { returns: { itemId: string; quantity: string }[]; notes?: string | null }) =>
+      api.post(`/admin/production-batches/${id}/close-cancelled`, input),
+  );
