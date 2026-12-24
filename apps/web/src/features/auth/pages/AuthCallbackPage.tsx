@@ -19,7 +19,9 @@ export function AuthCallbackPage() {
       supabase.auth.getSession().then(({ data }) => setState(data.session ? 'done' : 'error'));
       return;
     }
-    supabase.auth.exchangeCodeForSession(code).then(({ error }) => setState(error ? 'error' : 'done'));
+    supabase.auth
+      .exchangeCodeForSession(code)
+      .then(({ error }) => setState(error ? 'error' : 'done'));
   }, [params]);
 
   if (state === 'done') return <Navigate to={next} replace />;

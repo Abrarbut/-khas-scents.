@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { resetPasswordSchema, signUpSchema } from './schemas';
 
 describe('auth form schemas', () => {
-  const valid = { fullName: 'Ayesha', email: 'a@b.co', password: 'longenough', confirmPassword: 'longenough' };
+  const valid = {
+    fullName: 'Ayesha',
+    email: 'a@b.co',
+    password: 'longenough',
+    confirmPassword: 'longenough',
+  };
 
   it('accepts a valid sign-up', () => {
     expect(signUpSchema.safeParse(valid).success).toBe(true);
@@ -15,6 +20,8 @@ describe('auth form schemas', () => {
   });
 
   it('requires 8+ character passwords', () => {
-    expect(resetPasswordSchema.safeParse({ password: 'short', confirmPassword: 'short' }).success).toBe(false);
+    expect(
+      resetPasswordSchema.safeParse({ password: 'short', confirmPassword: 'short' }).success,
+    ).toBe(false);
   });
 });

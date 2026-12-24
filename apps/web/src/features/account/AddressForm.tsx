@@ -18,7 +18,14 @@ interface Props {
   onCancel?: () => void;
 }
 
-export function AddressForm({ initial, submitLabel = 'Save address', pending, error, onSubmit, onCancel }: Props) {
+export function AddressForm({
+  initial,
+  submitLabel = 'Save address',
+  pending,
+  error,
+  onSubmit,
+  onCancel,
+}: Props) {
   const { register, handleSubmit, formState } = useForm<FormValues, unknown, AddressInput>({
     resolver: zodResolver(addressSchema),
     defaultValues: {
@@ -72,7 +79,8 @@ export function AddressForm({ initial, submitLabel = 'Save address', pending, er
         <Input {...register('label')} />
       </Field>
       <label className="flex items-center gap-2 self-end text-sm">
-        <input type="checkbox" className="accent-gold-600" {...register('isDefault')} /> Default address
+        <input type="checkbox" className="accent-gold-600" {...register('isDefault')} /> Default
+        address
       </label>
       <div className="flex gap-3 sm:col-span-2">
         <Button type="submit" loading={pending}>

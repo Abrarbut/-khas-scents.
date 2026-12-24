@@ -11,7 +11,8 @@ interface FieldProps {
 /** Associates a label, hint and error message with a single form control. */
 export function Field({ label, error, hint, required, children }: FieldProps) {
   const id = useId();
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   const control = isValidElement(children)
     ? cloneElement(children, {
         id,
@@ -22,7 +23,10 @@ export function Field({ label, error, hint, required, children }: FieldProps) {
     : children;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-medium uppercase tracking-[0.12em] text-charcoal-800">
+      <label
+        htmlFor={id}
+        className="block text-xs font-medium uppercase tracking-[0.12em] text-charcoal-800"
+      >
         {label}
         {required && <span className="text-gold-700"> *</span>}
       </label>

@@ -26,7 +26,9 @@ export function useSaveAddress() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...input }: AddressInput & { id?: string }) =>
-      id ? api.patch<Address>(`/me/addresses/${id}`, input) : api.post<Address>('/me/addresses', input),
+      id
+        ? api.patch<Address>(`/me/addresses/${id}`, input)
+        : api.post<Address>('/me/addresses', input),
     onSuccess: () => qc.invalidateQueries({ queryKey: addressesKey }),
   });
 }

@@ -15,7 +15,9 @@ type Values = z.infer<typeof forgotPasswordSchema>;
 
 export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
-  const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(forgotPasswordSchema) });
+  const { register, handleSubmit, formState } = useForm<Values>({
+    resolver: zodResolver(forgotPasswordSchema),
+  });
 
   const onSubmit = handleSubmit(async ({ email }) => {
     await supabase!.auth.resetPasswordForEmail(email, {
@@ -28,13 +30,20 @@ export function ForgotPasswordPage() {
   return (
     <AuthCard title="Reset your password">
       {sent ? (
-        <Alert tone="success">If an account exists for that email, a reset link is on its way.</Alert>
+        <Alert tone="success">
+          If an account exists for that email, a reset link is on its way.
+        </Alert>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <Field label="Email" error={formState.errors.email?.message} required>
             <Input type="email" autoComplete="email" {...register('email')} />
           </Field>
-          <Button type="submit" className="w-full" loading={formState.isSubmitting} disabled={!supabase}>
+          <Button
+            type="submit"
+            className="w-full"
+            loading={formState.isSubmitting}
+            disabled={!supabase}
+          >
             Send reset link
           </Button>
         </form>

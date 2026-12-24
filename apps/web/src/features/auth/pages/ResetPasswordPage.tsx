@@ -19,7 +19,9 @@ export function ResetPasswordPage() {
   const { session, loading } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState<string>();
-  const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(resetPasswordSchema) });
+  const { register, handleSubmit, formState } = useForm<Values>({
+    resolver: zodResolver(resetPasswordSchema),
+  });
 
   const onSubmit = handleSubmit(async ({ password }) => {
     const { error } = await supabase!.auth.updateUser({ password });
@@ -37,7 +39,11 @@ export function ResetPasswordPage() {
           <Field label="New password" error={formState.errors.password?.message} required>
             <Input type="password" autoComplete="new-password" {...register('password')} />
           </Field>
-          <Field label="Confirm password" error={formState.errors.confirmPassword?.message} required>
+          <Field
+            label="Confirm password"
+            error={formState.errors.confirmPassword?.message}
+            required
+          >
             <Input type="password" autoComplete="new-password" {...register('confirmPassword')} />
           </Field>
           <Button type="submit" className="w-full" loading={formState.isSubmitting}>

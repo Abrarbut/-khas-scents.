@@ -20,7 +20,8 @@ export function RequireStaff({ children }: { children: ReactNode }) {
   const { session, loading, isStaff } = useAuth();
   const location = useLocation();
   if (loading) return <Spinner />;
-  if (!session) return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname)}`} replace />;
+  if (!session)
+    return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname)}`} replace />;
   if (!isStaff) return <Navigate to="/" replace />;
   return <>{children}</>;
 }

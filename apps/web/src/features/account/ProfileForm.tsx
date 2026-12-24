@@ -31,7 +31,12 @@ export function ProfileForm({ me }: { me: Me }) {
       <Field label="Full name" error={formState.errors.fullName?.message} required>
         <Input autoComplete="name" {...register('fullName')} />
       </Field>
-      <Field label="Phone" error={formState.errors.phone?.message} hint="Needed for delivery" required>
+      <Field
+        label="Phone"
+        error={formState.errors.phone?.message}
+        hint="Needed for delivery"
+        required
+      >
         <Input type="tel" autoComplete="tel" placeholder="03xx-xxxxxxx" {...register('phone')} />
       </Field>
       <Button type="submit" loading={update.isPending}>

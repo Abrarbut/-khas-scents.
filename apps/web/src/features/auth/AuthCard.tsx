@@ -2,7 +2,15 @@ import type { ReactNode } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { authConfigured } from '@/lib/supabase';
 
-export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+export function AuthCard({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="mx-auto w-full max-w-md px-4 py-16">
       <div className="border border-beige-300 bg-cream-50 p-8 shadow-sm">
