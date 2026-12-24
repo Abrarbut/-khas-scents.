@@ -8,6 +8,7 @@ import {
   inventoryItems,
   inventoryTransactions,
   orderReservations,
+  perfumes,
 } from '../src/database/schema/index.js';
 import { resetDatabase } from './helpers/db.js';
 import { makePerfume } from './helpers/fixtures.js';
@@ -355,6 +356,32 @@ describe('admin order management (spec H)', () => {
       (await request(app).get('/api/v1/admin/orders?status=shipped').set(admin.auth)).body.meta
         .total,
     ).toBe(0);
+  });
+
+  it('ranks best sellers by delivered units', async () => {
+    const order = await placeOrder(3);
+    for (const to of ['confirmed', 'in_production']) await move(order.id, to);
+    const batches = (await request(app).get(`/api/v1/admin/orders/${order.id}`).set(admin.auth))
+      .body.data.batches;
+    for (const b of batches) {
+      await request(app)
+        .post(`/api/v1/admin/production-batches/${b.id}/finish`)
+        .set(admin.auth)
+        .send({});
+      await request(app)
+        .post(`/api/v1/admin/production-batches/${b.id}/quality-check`)
+        .set(admin.auth)
+        .send({ result: 'pass' });
+    }
+    for (const to of ['quality_check', 'packaging', 'ready_for_dispatch'])
+      expect((await move(order.id, to)).status).toBe(200);
+    await move(order.id, 'shipped', { courierName: 'TCS', trackingNumber: 'TRK1' });
+    expect((await move(order.id, 'delivered')).status).toBe(200);
+    const [row] = await db()
+      .select({ score: perfumes.popularityScore })
+      .from(perfumes)
+      .where(eq(perfumes.id, perfumeId));
+    expect(row!.score).toBe(3);
   });
 
   it('exports filtered orders as CSV, with costs only for finance roles', async () => {
