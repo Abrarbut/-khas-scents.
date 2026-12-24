@@ -1,12 +1,8 @@
-import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import type { Response } from 'express';
 import type { PageMeta } from '@khas/shared';
 
-/** Wraps an async handler so rejected promises reach the error middleware. */
-export const asyncHandler =
-  (fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>): RequestHandler =>
-  (req, res, next) => {
-    fn(req, res, next).catch(next);
-  };
+// Note: Express 5 forwards rejected promises from handlers to the error
+// middleware, so no async wrapper is needed.
 
 export const ok = <T>(res: Response, data: T, status = 200) => res.status(status).json({ data });
 
