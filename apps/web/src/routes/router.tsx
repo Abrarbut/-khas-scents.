@@ -21,6 +21,8 @@ import { AdminOrderDetailPage } from '@/features/admin/orders/AdminOrderDetailPa
 import { AdminOrdersPage } from '@/features/admin/orders/AdminOrdersPage';
 import { BatchDetailPage } from '@/features/admin/production/BatchDetailPage';
 import { BatchesPage } from '@/features/admin/production/BatchesPage';
+import { ProductEditPage } from '@/features/admin/products/ProductEditPage';
+import { ProductsPage } from '@/features/admin/products/ProductsPage';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
@@ -83,6 +85,8 @@ export const routes: RouteObject[] = [
       { path: 'production/:id', element: <BatchDetailPage /> },
       { path: 'inventory', element: <InventoryPage /> },
       { path: 'inventory/ledger', element: <LedgerPage /> },
+      { path: 'products', element: <ProductsPage /> },
+      { path: 'products/:id', element: <ProductEditPage /> },
     ],
   },
 ];
