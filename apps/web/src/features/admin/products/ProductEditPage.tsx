@@ -19,6 +19,7 @@ import {
   useCategories,
   useCreateVariant,
   useDeleteImage,
+  useUploadImage,
   useUpdatePerfume,
   useUpdateVariant,
   type AdminPerfume,
@@ -416,8 +417,24 @@ function VariantsSection({ perfume }: { perfume: AdminPerfume }) {
 
 function ImagesSection({ perfume }: { perfume: AdminPerfume }) {
   const add = useAddImage(perfume.id);
+  const upload = useUploadImage(perfume.id);
   const remove = useDeleteImage();
   const [url, setUrl] = useState('');
+  const [fileError, setFileError] = useState<string | null>(null);
+  const onFile = (file: File | undefined) => {
+    setFileError(null);
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
+      return setFileError('Use a JPEG, PNG or WebP image.');
+    if (file.size > 5 * 1024 * 1024) return setFileError('Images must be 5 MB or smaller.');
+    upload.mutate({ file, alt: perfume.name });
+  };
+  const uploadError =
+    upload.error instanceof ApiClientError && upload.error.status === 503
+      ? 'Image storage is not set up yet. Paste an image URL instead, or ask your developer to connect Supabase Storage.'
+      : upload.isError
+        ? errorText(upload.error)
+        : null;
   return (
     <section
       aria-labelledby="images-heading"
@@ -469,6 +486,23 @@ function ImagesSection({ perfume }: { perfume: AdminPerfume }) {
           Add image
         </Button>
       </form>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="inline-flex cursor-pointer items-center border border-charcoal-900 px-4 py-2 hover:bg-cream-100">
+          {upload.isPending ? 'Uploading…' : 'Upload image'}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            disabled={upload.isPending}
+            onChange={(e) => {
+              onFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </label>
+        <span className="text-xs text-charcoal-700">JPEG, PNG or WebP, up to 5 MB.</span>
+      </div>
+      {(fileError ?? uploadError) && <Alert tone="error">{fileError ?? uploadError}</Alert>}
       {add.isError && <Alert tone="error">{errorText(add.error)}</Alert>}
     </section>
   );
