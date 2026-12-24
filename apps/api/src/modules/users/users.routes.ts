@@ -15,11 +15,16 @@ const roleParams = userParams.extend({ role: z.enum(APP_ROLES) });
 
 export const adminUsersRouter = Router();
 
-adminUsersRouter.get('/', authorize('customers:read'), validate({ query: listQuery }), async (req, res) => {
-  const q = input<z.infer<typeof listQuery>>(req.valid.query);
-  const { data, total } = await users.listUsers(q);
-  paged(res, data, { page: q.page, pageSize: q.pageSize, total });
-});
+adminUsersRouter.get(
+  '/',
+  authorize('customers:read'),
+  validate({ query: listQuery }),
+  async (req, res) => {
+    const q = input<z.infer<typeof listQuery>>(req.valid.query);
+    const { data, total } = await users.listUsers(q);
+    paged(res, data, { page: q.page, pageSize: q.pageSize, total });
+  },
+);
 
 adminUsersRouter.post(
   '/:id/roles',

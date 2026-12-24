@@ -49,10 +49,7 @@ export async function rolesOf(ex: Executor, userId: string): Promise<AppRole[]> 
 }
 
 export async function findProfileByEmail(ex: Executor, email: string) {
-  const [row] = await ex
-    .select()
-    .from(profiles)
-    .where(eq(profiles.email, email.toLowerCase()));
+  const [row] = await ex.select().from(profiles).where(eq(profiles.email, email.toLowerCase()));
   return row;
 }
 

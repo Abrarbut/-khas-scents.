@@ -49,7 +49,8 @@ export async function createAddress(userId: string, input: AddressInput) {
       .select({ n: count() })
       .from(addresses)
       .where(eq(addresses.userId, userId))) as [{ n: number }];
-    if (n >= MAX_ADDRESSES) throw new ConflictError(`You can save up to ${MAX_ADDRESSES} addresses`);
+    if (n >= MAX_ADDRESSES)
+      throw new ConflictError(`You can save up to ${MAX_ADDRESSES} addresses`);
     // First address becomes the default automatically.
     const isDefault = input.isDefault || n === 0;
     if (isDefault) {
@@ -93,7 +94,8 @@ export async function deleteAddress(userId: string, id: string) {
         .where(eq(addresses.userId, userId))
         .orderBy(asc(addresses.createdAt))
         .limit(1);
-      if (next) await tx.update(addresses).set({ isDefault: true }).where(eq(addresses.id, next.id));
+      if (next)
+        await tx.update(addresses).set({ isDefault: true }).where(eq(addresses.id, next.id));
     }
   });
 }

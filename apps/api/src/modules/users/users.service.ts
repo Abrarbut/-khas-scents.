@@ -8,11 +8,18 @@ import { offsetFor } from '../../lib/http.js';
 import { audit } from '../audit/audit.service.js';
 import { ensureRole, findProfileById, removeRole, rolesOf } from '../auth/auth.repository.js';
 
-export async function listUsers(q: { page: number; pageSize: number; search?: string; role?: AppRole }) {
+export async function listUsers(q: {
+  page: number;
+  pageSize: number;
+  search?: string;
+  role?: AppRole;
+}) {
   const conditions = [];
   if (q.search) {
     const term = `%${q.search}%`;
-    conditions.push(or(ilike(profiles.email, term), ilike(profiles.fullName, term), ilike(profiles.phone, term)));
+    conditions.push(
+      or(ilike(profiles.email, term), ilike(profiles.fullName, term), ilike(profiles.phone, term)),
+    );
   }
   if (q.role) {
     conditions.push(
@@ -59,7 +66,12 @@ export async function grantRole(req: Request, userId: string, role: AppRole) {
   if (!(await findProfileById(db(), userId))) throw new NotFoundError('User');
   await db().transaction(async (tx) => {
     await ensureRole(tx, userId, role, req.user!.id);
-    await audit(tx, req, { action: 'role.grant', entityType: 'user', entityId: userId, after: { role } });
+    await audit(tx, req, {
+      action: 'role.grant',
+      entityType: 'user',
+      entityId: userId,
+      after: { role },
+    });
   });
   return { userId, roles: await rolesOf(db(), userId) };
 }
@@ -79,7 +91,12 @@ export async function revokeRole(req: Request, userId: string, role: AppRole) {
     }
     const removed = await removeRole(tx, userId, role);
     if (!removed) throw new NotFoundError('Role assignment');
-    await audit(tx, req, { action: 'role.revoke', entityType: 'user', entityId: userId, before: { role } });
+    await audit(tx, req, {
+      action: 'role.revoke',
+      entityType: 'user',
+      entityId: userId,
+      before: { role },
+    });
   });
   return { userId, roles: await rolesOf(db(), userId) };
 }

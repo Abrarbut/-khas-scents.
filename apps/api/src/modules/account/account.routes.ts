@@ -38,7 +38,10 @@ accountRouter.patch(
   validate({ params: idParams, body: updateAddressSchema }),
   async (req, res) => {
     const { id } = input<{ id: string }>(req.valid.params);
-    ok(res, await account.updateAddress(req.user!.id, id, input<Partial<AddressInput>>(req.valid.body)));
+    ok(
+      res,
+      await account.updateAddress(req.user!.id, id, input<Partial<AddressInput>>(req.valid.body)),
+    );
   },
 );
 
